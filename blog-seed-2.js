@@ -267,4 +267,118 @@ O plano Grátis permite criar 1 campanha por mês, sem cartão. A verba de anún
 [Criar minha conta grátis](/cadastro?plano=gratis) e subir a primeira campanha para o Instagram, ou conheça a [MidIAut](/) e os planos.
 `,
   },
+  {
+    slug: 'campanha-meta-ads-cliques-para-whatsapp',
+    titulo: 'Como criar uma campanha no Meta Ads para receber mensagens no WhatsApp',
+    seo_titulo: 'Campanha no Meta Ads para WhatsApp: passo a passo',
+    seo_desc: 'Passo a passo para criar uma campanha no Meta Ads que leva cliques para o WhatsApp: conectar o número, escolher o objetivo, público, orçamento, anúncio e métricas.',
+    resumo: 'Veja como montar, no Gerenciador de Anúncios, uma campanha do Facebook e do Instagram que abre uma conversa no WhatsApp da sua empresa: do número conectado à página até as métricas que mostram se vale a pena.',
+    horas: 0,
+    corpo: `Para muitos negócios locais, a venda acontece na conversa: a pessoa vê o anúncio, toca no botão e já está falando com você no WhatsApp. Esse é um dos formatos mais usados no **Meta Ads**, porque encurta o caminho entre o interesse e o atendimento.
+
+Este guia mostra o passo a passo para criar, no Gerenciador de Anúncios, uma campanha do Facebook e do Instagram que leva cliques para o WhatsApp. No final, você vê como fazer o mesmo [com IA na MidIAut](/cadastro?plano=gratis).
+
+## Antes de começar
+
+Você vai precisar de:
+
+- Uma **conta de anúncios** da Meta e uma **página do Facebook** da empresa.
+- Um número de **WhatsApp**, de preferência no app **WhatsApp Business**, que é gratuito e tem mensagem de saudação, respostas rápidas e etiquetas.
+- O **Instagram profissional** conectado à página, se quiser anunciar também no Instagram.
+- Alguém pronto para **responder rápido**. A campanha gera conversas, e conversa sem resposta é verba perdida.
+
+## Passo 1: conecte o WhatsApp à página do Facebook
+
+O anúncio só consegue abrir o WhatsApp se o número estiver vinculado à página.
+
+1. Abra a página da empresa no Facebook e vá em **Configurações**.
+2. Procure a opção **Contas vinculadas** e escolha **WhatsApp**. Dependendo da versão, ela também aparece direto em **WhatsApp**.
+3. Informe o número com o código do país (55 e o DDD) e confirme com o código que chega no WhatsApp.
+
+Também dá para fazer o caminho inverso: no app WhatsApp Business, em **Ferramentas comerciais**, vincule a página do Facebook. Sem essa conexão, a opção WhatsApp não aparece na hora de criar a campanha.
+
+## Passo 2: escolha o objetivo da campanha
+
+No Gerenciador de Anúncios, clique em **Criar** e escolha o objetivo. Para levar pessoas ao WhatsApp, os mais usados são:
+
+- **Engajamento:** com o local da conversão em **Apps de mensagens**, a Meta otimiza para iniciar **conversas**. É a escolha mais comum para quem quer conversar e vender.
+- **Tráfego:** também permite escolher **Apps de mensagens**, mas otimiza para **cliques** no botão. Costuma ter clique mais barato, porém nem todo clique vira conversa.
+- **Leads:** com o WhatsApp como destino, serve quando o foco é captar contatos qualificados.
+
+Se o que paga a conta é a conversa com o cliente, comece por **Engajamento com mensagens**. Os nomes e as opções do Gerenciador mudam de tempos em tempos, então siga a lógica: escolha o objetivo e depois marque o **WhatsApp** como destino.
+
+## Passo 3: configure o conjunto de anúncios
+
+No conjunto de anúncios você define onde, para quem e quanto.
+
+- **Local da conversão:** marque **Apps de mensagens** e selecione **WhatsApp**. Confira se a página e o número certos estão selecionados.
+- **Orçamento:** defina um valor diário que você aceite investir em teste. Dê alguns dias de veiculação antes de avaliar.
+- **Público:** escolha a **localização** onde você atende (cidade ou raio ao redor do endereço), a **idade** e, se fizer sentido, **interesses** ligados ao que você vende. Para negócio local, a localização é o filtro mais importante.
+- **Posicionamentos:** os automáticos (Advantage+) funcionam bem para começar. Se quiser só o Instagram, use os posicionamentos manuais.
+- **Agenda:** se você só responde em horário comercial, considere programar o anúncio para rodar nesses horários. Para isso, o orçamento precisa ser total, e não diário.
+
+## Passo 4: monte o anúncio
+
+O anúncio precisa dar um motivo claro para a pessoa chamar você agora.
+
+1. **Imagem ou vídeo:** use material real do produto, do serviço ou do local. Vídeos curtos costumam prender mais a atenção.
+2. **Texto principal:** diga o benefício na primeira linha e termine convidando para a conversa, por exemplo: "Chame no WhatsApp e receba o orçamento hoje".
+3. **Título:** curto e específico.
+4. **Botão:** use **Enviar mensagem pelo WhatsApp**.
+5. **Modelo de mensagem:** configure a saudação e a mensagem que já aparece digitada para o cliente, como "Olá! Vi o anúncio e quero saber mais". Isso facilita o primeiro passo e ajuda você a identificar quem veio do anúncio.
+
+## Passo 5: revise e publique
+
+Antes de publicar, confira:
+
+- Se o número de WhatsApp é o certo e está funcionando.
+- Se o texto não promete o que você não entrega.
+- Se a imagem aparece bem no celular.
+- Se o público e o orçamento estão como você planejou.
+
+Depois de publicado, o anúncio passa por uma análise da Meta antes de começar a rodar.
+
+## Passo 6: acompanhe os resultados
+
+Olhe as métricas que mostram se as conversas estão valendo a pena:
+
+- **Conversas iniciadas** e **custo por conversa**, no objetivo de Engajamento.
+- **Cliques no link** e **custo por clique**, no objetivo de Tráfego.
+- **Quantas conversas viraram venda.** Essa conta é sua: use as etiquetas do WhatsApp Business para marcar quem veio do anúncio e quem fechou.
+
+Espere alguns dias com volume suficiente antes de mudar algo, e altere uma coisa de cada vez. Para escolher as métricas certas, veja o guia de [campanhas de aquisição de clientes](/blog/campanhas-de-aquisicao-de-clientes).
+
+## Erros comuns em campanhas para WhatsApp
+
+- Escolher Tráfego esperando conversas e se frustrar com cliques que não mandam mensagem.
+- Não ter ninguém para responder fora do horário, nem mensagem de ausência configurada.
+- Anunciar para o Brasil inteiro quando só atende uma cidade.
+- Usar texto genérico, sem oferta ou motivo para chamar agora.
+- Avaliar o resultado só pelo custo por conversa, sem olhar quantas viraram venda.
+
+## Como fazer isso com IA na MidIAut
+
+Se você não quer passar por todas essas telas, a [MidIAut](/) monta a campanha a partir de um texto. Você escreve, como falaria com um colega, algo assim: "quero receber mensagens no WhatsApp da minha clínica em Recife, para mulheres de 25 a 50 anos, com R$ 30 por dia". A IA monta o rascunho para o **Meta Ads** com objetivo, público, cidades, orçamento, textos e o **WhatsApp como destino**.
+
+Antes de criar, a MidIAut confere a configuração e avisa o que falta, como o número de WhatsApp conectado à página. Você revisa, envia suas imagens ou vídeos e confirma. A campanha é criada **pausada** e só começa a gastar quando você ativa. Depois, você acompanha investimento, cliques e resultados dos últimos 7 dias no mesmo lugar.
+
+O plano Grátis permite criar 1 campanha por mês, sem cartão, e a verba de anúncio é paga direto à Meta. [Crie sua conta grátis e monte sua campanha de WhatsApp com IA](/cadastro?plano=gratis).
+
+## Perguntas frequentes
+
+**Preciso do WhatsApp Business para anunciar?** O caminho mais simples é usar o app WhatsApp Business, que é gratuito e precisa estar vinculado à página do Facebook. Ele também traz recursos que ajudam no atendimento, como mensagem de ausência e etiquetas.
+
+**Qual objetivo escolher: Engajamento ou Tráfego?** Se você quer conversas, use Engajamento com Apps de mensagens, que otimiza para quem tende a mandar mensagem. Tráfego otimiza para cliques, que podem ser mais baratos, mas nem sempre viram conversa.
+
+**Dá para anunciar só no Instagram e levar para o WhatsApp?** Sim. Escolha os posicionamentos do Instagram no conjunto de anúncios. A página do Facebook continua sendo necessária, porque é nela que o WhatsApp fica vinculado.
+
+**Quanto custa cada conversa?** Depende da região, do nicho, da concorrência e da qualidade do anúncio. Comece com um orçamento de teste e acompanhe o custo por conversa no Gerenciador.
+
+**A MidIAut responde as mensagens no WhatsApp?** Não. A MidIAut cria e acompanha a campanha. As conversas chegam no seu WhatsApp, e o atendimento continua com você.
+
+## Comece agora
+
+[Criar minha conta grátis na MidIAut](/cadastro?plano=gratis) e deixar a IA montar sua primeira campanha para o WhatsApp. Se quiser entender o Meta Ads de forma mais ampla, leia [como criar campanha no Meta Ads passo a passo](/blog/como-criar-campanha-no-meta-ads).
+`,
+  },
 ];
