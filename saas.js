@@ -230,6 +230,29 @@ async function rascunhoIa(pool, conta, empresa, briefing, anexos = []) {
 }
 
 // ---------- Registro público (sem login): cadastro, preço e webhook do Stripe ----------
+// ---------- Origem do lead (UTMs e cliques de anúncio capturados no site antes do cadastro) ----------
+const txt = (v, n = 120) => { const t = String(v ?? '').trim().replace(/[\u0000-\u001f]/g, '').slice(0, n); return t || null; };
+function origemDe(o, refererHeader) {
+  o = o && typeof o === 'object' ? o : {};
+  const r = { utm_source: txt(o.utm_source, 60), utm_medium: txt(o.utm_medium, 60), utm_campaign: txt(o.utm_campaign, 120), utm_content: txt(o.utm_content, 120), utm_term: txt(o.utm_term, 120),
+    fbclid: txt(o.fbclid, 200), gclid: txt(o.gclid, 200), ttclid: txt(o.ttclid, 200), referrer: txt(o.referrer || refererHeader, 200), pagina: txt(o.pagina, 160) };
+  const fonte = `${r.utm_source || ''} ${r.utm_medium || ''}`.toLowerCase();
+  const ref = String(r.referrer || '').toLowerCase();
+  const tem = (re) => re.test(fonte);
+  if (tem(/tiktok/) || r.ttclid) r.canal = 'tiktok';
+  else if (tem(/meta|facebook|fb|ig|instagram/) || r.fbclid) r.canal = tem(/instagram|\big\b/) ? 'instagram' : 'meta';
+  else if (tem(/google|adwords|gads/) || r.gclid) r.canal = 'google';
+  else if (tem(/linkedin/)) r.canal = 'linkedin';
+  else if (r.utm_source) r.canal = 'indicacao';
+  else if (/google\.|bing\.|duckduckgo\./.test(ref)) r.canal = 'organico';
+  else if (/instagram\./.test(ref)) r.canal = 'instagram';
+  else if (/tiktok\./.test(ref)) r.canal = 'tiktok';
+  else if (/linkedin\./.test(ref)) r.canal = 'linkedin';
+  else if (ref && !/midiaut\.|onrender\.com/.test(ref)) r.canal = 'indicacao';
+  else r.canal = 'direto';
+  return r;
+}
+
 function registrarPublico(app, { pool, wrap, criarSessao }) {
   const tentativas = new Map();
   const limitar = (ip) => {
@@ -274,6 +297,14 @@ function registrarPublico(app, { pool, wrap, criarSessao }) {
         plano === 'gratis' ? [user.id, empresa || null, cpf] : [user.id, empresa || null, String(TRIAL_DIAS), plano, bi, cpf]));
       await c.query('INSERT INTO saas_clientes (conta_id, nome, escopo, principal) VALUES ($1,$2,$3,true)', [conta.id, empresa || nome || 'Meu cliente', escopoDe(conta)]);
       await c.query('INSERT INTO saas_eventos (conta_id, tipo, detalhe) VALUES ($1,$2,$3)', [conta.id, 'cadastro', 'Conta criada']);
+      await c.query('SAVEPOINT origem');
+      try { // origem do lead: nunca derruba o cadastro
+        const o = origemDe(b.origem, req.headers.referer);
+        await c.query(
+          `INSERT INTO saas_origens (conta_id, canal, utm_source, utm_medium, utm_campaign, utm_content, utm_term, fbclid, gclid, ttclid, referrer, pagina)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) ON CONFLICT (conta_id) DO NOTHING`,
+          [conta.id, o.canal, o.utm_source, o.utm_medium, o.utm_campaign, o.utm_content, o.utm_term, o.fbclid, o.gclid, o.ttclid, o.referrer, o.pagina]);
+      } catch (e) { await c.query('ROLLBACK TO SAVEPOINT origem'); console.error('Origem do lead não gravada:', e.message); }
       await c.query('COMMIT');
     } catch (e) {
       await c.query('ROLLBACK');
@@ -906,6 +937,30 @@ function registrar(app, { pool, wrap, soAdmin, gerarConvite, suporte }) {
   }));
 
   // ===== Administrador: gestão dos assinantes =====
+  // Dash de origem dos leads: de onde cada assinante veio e qual criativo viu (contas anteriores à captura aparecem como "Sem registro")
+  app.get('/api/saas/admin/origens', soAdmin, wrap(async (req, res) => {
+    const dias = Math.min(Math.max(Number(req.query.dias) || 30, 1), 365);
+    const { rows } = await pool.query(
+      `SELECT c.id AS conta_id, c.plano, c.status, c.created_at, u.email, u.nome, c.empresa,
+              o.canal, o.utm_source, o.utm_medium, o.utm_campaign, o.utm_content, o.referrer, o.pagina,
+              (o.id IS NOT NULL) AS registrado
+         FROM saas_contas c JOIN users u ON u.id=c.user_id LEFT JOIN saas_origens o ON o.conta_id=c.id
+        WHERE c.created_at >= now() - ($1 || ' days')::interval AND u.papel='assinante'
+        ORDER BY c.created_at DESC`, [String(dias)]);
+    const soma = (chave) => {
+      const m = new Map();
+      for (const r of rows) { const k = chave(r) || '(sem informação)'; const x = m.get(k) || { nome: k, leads: 0, pagantes: 0 }; x.leads++; if (r.plano !== 'gratis' && r.status === 'ativa') x.pagantes++; m.set(k, x); }
+      return [...m.values()].sort((a, b) => b.leads - a.leads);
+    };
+    res.json({
+      dias, total: rows.length, com_origem: rows.filter((r) => r.registrado).length,
+      por_canal: soma((r) => (r.registrado ? r.canal : 'sem registro')),
+      por_campanha: soma((r) => r.utm_campaign),
+      por_criativo: soma((r) => r.utm_content),
+      leads: rows.slice(0, 200),
+    });
+  }));
+
   app.get('/api/saas/admin/assinantes', soAdmin, wrap(async (req, res) => {
     const { rows } = await pool.query(
       `SELECT c.*, u.email, u.nome, u.ativo AS usuario_ativo, u.created_at AS usuario_criado,

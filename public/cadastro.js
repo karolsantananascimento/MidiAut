@@ -92,7 +92,7 @@ $('#fCadastro').addEventListener('submit', async (e) => {
   if (!$('#cAceite').checked) { erro.textContent = 'Para criar a conta é preciso aceitar os termos de uso.'; $('#cAceite').focus(); return; }
   ocupado(f, true);
   try {
-    await chamar('/api/saas/cadastro', { nome, sobrenome, cpf, empresa: $('#cEmpresa').value.trim(), email, senha, aceite: true, plano: planoEscolhido, bi: comBi });
+    await chamar('/api/saas/cadastro', { nome, sobrenome, cpf, empresa: $('#cEmpresa').value.trim(), email, senha, aceite: true, plano: planoEscolhido, bi: comBi, origem: window.MDO_origem ? window.MDO_origem() : undefined });
     location.href = destino();
   } catch (er) {
     erro.textContent = er.message; ocupado(f, false);

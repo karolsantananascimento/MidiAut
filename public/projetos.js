@@ -1655,6 +1655,35 @@ async function abrirPublicar(texto, opts = {}) {
 })();
 
 
+// ---------- Dash: de onde vêm os leads (canal, campanha e criativo) ----------
+async function viewOrigens(v) {
+  if (S.me.papel !== 'admin') { S.view = 'inicio'; return render(); }
+  const dias = Number(S.origensDias) || 30;
+  const r = await api(`/api/saas/admin/origens?dias=${dias}`);
+  const nomeCanal = { meta: 'Meta Ads (Facebook)', instagram: 'Instagram', google: 'Google Ads', tiktok: 'TikTok', linkedin: 'LinkedIn', organico: 'Busca orgânica', indicacao: 'Outros sites / indicação', direto: 'Direto', 'sem registro': 'Sem registro (antes da captura)' };
+  const barras = (lista, rotulo) => {
+    const max = Math.max(1, ...lista.map((x) => x.leads));
+    return lista.length ? `<table><thead><tr><th>${rotulo}</th><th style="width:45%"></th><th>Leads</th><th>Pagantes</th></tr></thead><tbody>${lista.map((x) => `<tr><td><b>${esc(nomeCanal[x.nome] || x.nome)}</b></td>
+      <td><div style="background:#B6FF45;height:10px;border-radius:5px;width:${Math.max(4, Math.round((x.leads / max) * 100))}%"></div></td><td>${x.leads}</td><td>${x.pagantes}</td></tr>`).join('')}</tbody></table>` : '<p class="muted" style="padding:0 16px 14px">Nada no período.</p>';
+  };
+  const quando = (d) => new Date(d).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+  v.innerHTML = `
+    <div class="view-head"><div><h2>Origem dos leads</h2><p>De onde cada assinante veio e qual criativo viu antes de criar a conta.</p></div>
+      <select id="origDias">${[7, 30, 90, 365].map((d) => `<option value="${d}"${d === dias ? ' selected' : ''}>Últimos ${d} dias</option>`).join('')}</select></div>
+    <div class="grid cols-2" style="margin-bottom:16px">
+      <div class="card"><h3>Leads no período</h3><p style="font-size:34px;margin:6px 0"><b>${r.total}</b></p><p class="muted">${r.com_origem} com origem registrada${r.total - r.com_origem ? ` · ${r.total - r.com_origem} anteriores à captura` : ''}</p></div>
+      <div class="card"><h3>Como o criativo aparece aqui</h3><p class="muted">O criativo vem do parâmetro <code>utm_content</code> do link do anúncio. Use, por exemplo: <code>?utm_source=meta&amp;utm_medium=cpc&amp;utm_campaign=lancamento&amp;utm_content=video-piloto-automatico</code>. Sem UTM, o canal é deduzido pelo clique do anúncio (fbclid, gclid, ttclid) ou pela página de origem.</p></div></div>
+    <div class="card" style="padding:0;overflow-x:auto;margin-bottom:16px"><h3 style="padding:14px 16px 0">Por canal</h3>${barras(r.por_canal, 'Canal')}</div>
+    <div class="card" style="padding:0;overflow-x:auto;margin-bottom:16px"><h3 style="padding:14px 16px 0">Por campanha</h3>${barras(r.por_campanha, 'Campanha')}</div>
+    <div class="card" style="padding:0;overflow-x:auto;margin-bottom:16px"><h3 style="padding:14px 16px 0">Por criativo</h3>${barras(r.por_criativo, 'Criativo')}</div>
+    <div class="card" style="padding:0;overflow-x:auto"><h3 style="padding:14px 16px 0">Leads recentes</h3>
+      <table><thead><tr><th>Lead</th><th>Entrou em</th><th>Canal</th><th>Campanha</th><th>Criativo</th><th>Plano</th></tr></thead>
+      <tbody>${r.leads.length ? r.leads.map((x) => `<tr><td><b>${esc(x.nome || '')}</b><br><span class="muted">${esc(x.email)}${x.empresa ? ' · ' + esc(x.empresa) : ''}</span></td>
+        <td>${quando(x.created_at)}</td><td>${x.registrado ? esc(nomeCanal[x.canal] || x.canal) : '<span class="muted">Sem registro</span>'}${x.utm_source ? `<br><span class="muted">${esc(x.utm_source)}${x.utm_medium ? ' / ' + esc(x.utm_medium) : ''}</span>` : ''}</td>
+        <td>${esc(x.utm_campaign || '—')}</td><td>${esc(x.utm_content || '—')}</td><td>${esc(x.plano || '')}</td></tr>`).join('') : '<tr><td colspan="6" class="muted">Nenhum lead no período.</td></tr>'}</tbody></table></div>`;
+  $('#origDias', v).onchange = (e) => { S.origensDias = e.target.value; viewOrigens(v); };
+}
+
 // ---------- Administração do SaaS: assinantes do Gestor de Tráfego ----------
 async function viewAssinantes(v) {
   if (S.me.papel !== 'admin') { S.view = 'inicio'; return render(); }
@@ -1830,4 +1859,4 @@ async function siteEditor(el, id) {
   $$('#sbDel').onclick = async () => { if (!confirm('Excluir este artigo? Não dá para desfazer.')) return; try { await api(`/api/site/posts/${id}`, { method: 'DELETE' }); siteBlog(el); } catch (e) { toast(e.message); } };
 }
 
-window.VIEWS_EXTRA = { siteblog: viewSiteBlog, assinantes: viewAssinantes, solicitar: viewSolicitar, visao: viewSolicitar, recursos: (v) => viewArea(v, 'recursos'), acessos: (v) => viewArea(v, 'acessos'), relatorios: viewRelatorios, inicio: viewInicio, criar: viewCriar, solicitacoes: viewSolicitacoes, mensagens: viewMensagens, empregos: viewEmpregos, integracoes: viewIntegracoes };
+window.VIEWS_EXTRA = { siteblog: viewSiteBlog, assinantes: viewAssinantes, origens: viewOrigens, solicitar: viewSolicitar, visao: viewSolicitar, recursos: (v) => viewArea(v, 'recursos'), acessos: (v) => viewArea(v, 'acessos'), relatorios: viewRelatorios, inicio: viewInicio, criar: viewCriar, solicitacoes: viewSolicitacoes, mensagens: viewMensagens, empregos: viewEmpregos, integracoes: viewIntegracoes };

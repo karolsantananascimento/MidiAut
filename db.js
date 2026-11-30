@@ -494,6 +494,20 @@ CREATE TABLE IF NOT EXISTS saas_eventos (
 );
 CREATE INDEX IF NOT EXISTS saas_eventos_conta ON saas_eventos (conta_id, id DESC);
 
+-- Origem do lead: de onde veio e qual criativo viu antes de criar a conta (gravada no cadastro)
+CREATE TABLE IF NOT EXISTS saas_origens (
+  id SERIAL PRIMARY KEY,
+  conta_id INT NOT NULL UNIQUE REFERENCES saas_contas(id) ON DELETE CASCADE,
+  canal TEXT NOT NULL DEFAULT 'direto',        -- meta | google | tiktok | instagram | linkedin | organico | indicacao | direto
+  utm_source TEXT, utm_medium TEXT, utm_campaign TEXT,
+  utm_content TEXT,                            -- identifica o criativo
+  utm_term TEXT,
+  fbclid TEXT, gclid TEXT, ttclid TEXT,
+  referrer TEXT,
+  pagina TEXT,                                 -- página em que entrou no site
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 -- Currículos e portfólios (arquivos) para anexar em candidaturas
 CREATE TABLE IF NOT EXISTS documentos (
   id SERIAL PRIMARY KEY,
