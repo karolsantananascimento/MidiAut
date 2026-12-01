@@ -721,7 +721,7 @@ const webhook = (ev, sig) => { const corpo = JSON.stringify(ev); return req(null
       ok(r.status === 301 && r.headers?.location === '/' || r.status === 301, `${rota} redireciona para a home`);
     }
     r = await req(null, 'GET', '/');
-    ok(/R\$ 370/.test(r.corpo.raw) && /R\$ 760/.test(r.corpo.raw) && /R\$ 950/.test(r.corpo.raw) && /Tráfego em piloto automático\./.test(r.corpo.raw), 'landing traz os três planos e o slogan');
+    ok(/R\$ 370/.test(r.corpo.raw) && /R\$ 760/.test(r.corpo.raw) && /R\$ 950/.test(r.corpo.raw) && /A IA prepara\. Você liga\./.test(r.corpo.raw), 'landing traz os três planos e o slogan');
     for (const rota of ['/cadastro', '/entrar', '/assinante']) { r = await req(null, 'GET', rota); ok(r.status === 200 && /MidIAut/.test(r.corpo.raw || '') && !/Agente de Tráfego|A Melhor Mídia/.test(r.corpo.raw || ''), `${rota} usa a marca MidIAut`); }
     r = await req(null, 'GET', '/brand/midiaut/logo-escuro.svg'); ok(r.status === 200, 'logo da MidIAut é servido');
     r = await req(null, 'GET', '/fonts/Manrope.ttf'); ok(r.status === 200, 'fonte Manrope é servida');
