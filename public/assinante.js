@@ -65,6 +65,20 @@ const abaDoEndereco = () => { const h = location.hash.slice(1); return abas().so
 function irPara(aba) { S.aba = aba; if (location.hash.slice(1) !== aba) history.pushState(null, '', '/assinante#' + aba); render(); window.scrollTo(0, 0); }
 window.addEventListener('popstate', () => { if (S.eu) { S.aba = abaDoEndereco() || 'inicio'; render(); } });
 
+// Tema claro/escuro: o escuro é o padrão da marca; a escolha fica salva neste navegador (aplicada no <head> antes de pintar)
+const temaAtual = () => (document.documentElement.dataset.tema === 'claro' ? 'claro' : 'escuro');
+const botaoTema = () => {
+  const alvo = temaAtual() === 'claro' ? 'escuro' : 'claro';
+  return `<button class="btn ghost small sa-tema" id="tema" type="button" title="Usar tema ${alvo}"><svg class="ic-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ic-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Tema ${alvo}</span></button>`;
+};
+function trocarTema() {
+  const novo = temaAtual() === 'claro' ? 'escuro' : 'claro';
+  if (novo === 'claro') document.documentElement.dataset.tema = 'claro'; else delete document.documentElement.dataset.tema;
+  try { localStorage.setItem('midiaut_tema', novo); } catch { /* sem armazenamento: vale só nesta visita */ }
+  const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = novo === 'claro' ? '#E8EAE3' : '#17191D';
+  const b = $('#tema'); if (b) { b.outerHTML = botaoTema(); $('#tema').addEventListener('click', trocarTema); $('#tema').focus(); }
+}
+
 function render() {
   const c = S.eu.conta; const sit = c.situacao;
   const pill = sit.codigo === 'trial' ? `<span class="pill warn">Teste: ${sit.dias_trial} dia${sit.dias_trial > 1 ? 's' : ''}</span>`
@@ -74,12 +88,13 @@ function render() {
     <header class="sa-top">
       <a class="sa-brand" href="/assinante#inicio" aria-label="MidIAut, início"><img src="/brand/midiaut/simbolo.svg" alt="" width="34" height="30"><span class="sa-wm">Mid<i>IA</i>ut</span></a>
       <nav class="sa-nav" aria-label="Seções">${abas().map(([k, n]) => `<button data-aba="${k}" class="${S.aba === k ? 'on' : ''}" ${S.aba === k ? 'aria-current="page"' : ''}>${n}</button>`).join('')}</nav>
-      <div class="sa-me">${seletorCliente()}${pill}<span>${esc(c.nome || c.email)}</span>${c.admin && !S.eu.suporte ? '<a class="btn ghost small" href="/sistema">Painel admin</a>' : ''}${S.eu.suporte ? '' : '<button class="btn ghost small" id="sair">Sair</button>'}</div>
+      <div class="sa-me">${seletorCliente()}${pill}<span>${esc(c.nome || c.email)}</span>${c.admin && !S.eu.suporte ? '<a class="btn ghost small" href="/sistema">Painel admin</a>' : ''}${botaoTema()}${S.eu.suporte ? '' : '<button class="btn ghost small" id="sair">Sair</button>'}</div>
     </header>
     <main class="sa-main" id="conteudo"></main>`;
   raiz.querySelectorAll('[data-aba]').forEach((b) => b.addEventListener('click', () => irPara(b.dataset.aba)));
   const sel = $('#selCliente'); if (sel) sel.addEventListener('change', () => trocarCliente(sel.value));
   const ss = $('#sairSuporte'); if (ss) ss.addEventListener('click', async () => { try { await api('/api/saas/suporte/sair', { method: 'POST' }); location.href = '/sistema'; } catch (e) { falha(e); } });
+  $('#tema').addEventListener('click', trocarTema);
   const sair = $('#sair'); if (sair) sair.addEventListener('click', async () => { await fetch('/api/logout', { method: 'POST' }); S.eu = null; entrada('entrar'); });
   document.title = `${(abas().find(([k]) => k === S.aba) || ABAS_BASE[0])[1]} · MidIAut`;
   const v = $('#conteudo');
@@ -117,9 +132,12 @@ function seletorCliente() {
 async function viewClientes(v) {
   const r = await api('/api/saas/clientes');
   const c = S.eu.conta;
-  secao(v, `<div class="view-head"><div><h2>Clientes</h2><p>Cada cliente tem as próprias chaves de API e as próprias campanhas. Use o seletor no topo para trocar de cliente. Seu plano ${esc(c.plano_nome)} permite ${r.max} cliente${r.max > 1 ? 's' : ''} (${r.clientes.length} em uso).</p></div></div>
-    <div class="card"><h3>Seus clientes</h3><ul class="sa-clientes">${r.clientes.map((k) => `<li>
-      <div><b>${esc(k.nome)}</b> ${k.id === r.atual ? '<span class="pill ok">Em uso</span>' : ''} ${k.principal ? '<span class="pill">Principal</span>' : ''}</div>
+  secao(v, `<header class="ph"><div><p class="ph-olho">Clientes · plano ${esc(c.plano_nome)}</p><h2>Clientes</h2><p>Cada cliente tem as próprias chaves de API e as próprias campanhas. Troque de cliente pelo seletor no menu ou pelo botão Usar.</p></div></header>
+    <section class="card cl-uso"><div class="in-sec-cab"><h3>Uso do plano</h3><span class="ph-olho">${esc(c.plano_nome)}</span></div>
+      <p class="in-cota-num"><b>${r.clientes.length}</b> de ${r.max} cliente${r.max > 1 ? 's' : ''}</p>
+      <div class="cota-barra"><i style="width:${Math.min(100, Math.round((r.clientes.length / r.max) * 100))}%" class="${r.clientes.length >= r.max ? 'cheia' : ''}"></i></div></section>
+    <div class="card"><h3>Seus clientes</h3><ul class="sa-clientes">${r.clientes.map((k) => `<li class="${k.id === r.atual ? 'atual' : ''}">
+      <div class="cl-nome"><span class="cl-ini" aria-hidden="true">${esc((k.nome || '?').trim().charAt(0).toUpperCase())}</span><b>${esc(k.nome)}</b> ${k.id === r.atual ? '<span class="selo" data-s="ok">Em uso</span>' : ''} ${k.principal ? '<span class="pill">Principal</span>' : ''}</div>
       <div class="sa-acoes">${k.id === r.atual ? '' : `<button class="btn small" data-usar="${k.id}">Usar</button>`}<button class="btn small" data-renomear="${k.id}" data-nome="${esc(k.nome)}">Renomear</button>${k.principal ? '' : `<button class="btn small danger" data-excluir="${k.id}" data-nome="${esc(k.nome)}">Excluir</button>`}</div></li>`).join('')}</ul></div>
     <div class="card"><h3>Novo cliente</h3>${r.clientes.length >= r.max
       ? `<p class="muted">Você chegou ao limite do seu plano (${r.max}). Para gerenciar mais clientes, fale com o suporte e mude de plano.</p>`
@@ -148,36 +166,82 @@ async function viewInicio(v) {
   const tem = (k) => campos.find((c) => c.chave === k)?.definido;
   const metaOk = tem('META_ADS_TOKEN') && tem('META_AD_ACCOUNT_ID') && tem('META_PAGE_ID');
   const googleOk = ['GOOGLE_ADS_DEVELOPER_TOKEN', 'GOOGLE_ADS_CLIENT_ID', 'GOOGLE_ADS_CLIENT_SECRET', 'GOOGLE_ADS_REFRESH_TOKEN', 'GOOGLE_ADS_CUSTOMER_ID'].every(tem);
+  const conectado = metaOk || googleOk;
+  try { await carregarCampanhas(); } catch { S.campanhas = []; }
   const c = S.eu.conta;
   const passos = [
-    [metaOk || googleOk, 'Cole as chaves do Meta e/ou do Google em <a class="link" data-ir="chaves">Chaves de API</a>'],
-    [S.testes.meta?.ok || S.testes.google?.ok, 'Clique em "Testar conexão" para confirmar que as chaves funcionam'],
-    [S.campanhas.length > 0 || false, 'Crie a sua primeira campanha em <a class="link" data-ir="campanhas">Campanhas</a>'],
+    [conectado, 'Cole as chaves do Meta e/ou do Google em <a class="link" data-ir="chaves">Chaves de API</a>'],
+    [S.testes.meta?.ok || S.testes.google?.ok || false, 'Clique em "Testar conexão" para confirmar que as chaves funcionam'],
+    [S.campanhas.length > 0, 'Crie a sua primeira campanha em <a class="link" data-ir="campanhas">Campanhas</a>'],
     c.plano === 'gratis' ? [false, 'Precisa de mais campanhas por mês? Conheça os planos em <a class="link" data-ir="assinatura">Assinatura</a>']
       : [c.situacao.codigo === 'ativa' || c.situacao.codigo === 'cortesia', 'Assine em <a class="link" data-ir="assinatura">Assinatura</a> antes de o teste acabar'],
   ];
-  secao(v, `<div class="view-head"><div><h2>Olá, ${esc((c.nome || '').split(' ')[0] || 'tudo bem')}</h2><p>Comece por aqui. Nada vai ao ar sem a sua confirmação.</p></div></div>
-    <div class="sa-intro">
-      <div class="card sa-video"><h3>Veja a MidIAut em ação</h3>
-        <video controls playsinline preload="metadata" poster="/video/demo-midiaut-poster.jpg" aria-label="Vídeo demonstrativo da MidIAut"><source src="/video/demo-midiaut.mp4" type="video/mp4">Seu navegador não toca este vídeo.</video>
-        <p class="muted">Cerca de 1 minuto: do pedido à campanha pronta para revisar. Os dados do vídeo são ilustrativos.</p></div>
-      <div class="card" id="suporteBox"><h3>Ajuda para integrar</h3><p class="muted">Carregando…</p></div>
-    </div>
-    <div class="card"><h3>Primeiros passos</h3><ul class="sa-passos">${passos.map(([f, t]) => `<li class="${f ? 'feito' : ''}"><div class="bola">${f ? '✓' : ''}</div><span>${t}</span></li>`).join('')}</ul></div>
-    <div class="sa-grid" id="desemp"></div>`);
-  v.querySelectorAll('[data-ir]').forEach((a) => { a.setAttribute('role', 'link'); a.tabIndex = 0; const ir = () => irPara(a.dataset.ir); a.addEventListener('click', ir); a.addEventListener('keydown', (e) => { if (e.key === 'Enter') ir(); }); });
-  carregarCampanhas().then(() => { /* atualiza o passo 3 */ const li = v.querySelectorAll('.sa-passos li')[2]; if (S.campanhas.length && li) { li.classList.add('feito'); li.querySelector('.bola').textContent = '✓'; } }).catch(() => {});
-  pintarSuporte();
-  const d = $('#desemp');
-  if (metaOk) api('/api/saas/meta/desempenho?nivel=campaign&periodo=last_7d').then((rows) => {
-    const t = rows.reduce((a, r) => ({ gasto: a.gasto + Number(r.spend || 0), cliques: a.cliques + Number(r.clicks || 0), imp: a.imp + Number(r.impressions || 0) }), { gasto: 0, cliques: 0, imp: 0 });
-    d.insertAdjacentHTML('beforeend', `<div class="card"><h3>Meta · últimos 7 dias</h3><p style="font-size:24px;margin:8px 0 2px">${brl(t.gasto)}</p><p class="muted">${t.cliques.toLocaleString('pt-BR')} cliques · ${t.imp.toLocaleString('pt-BR')} impressões</p></div>`);
-  }).catch((e) => d.insertAdjacentHTML('beforeend', `<div class="card"><h3>Meta</h3><p class="muted">Não consegui ler o desempenho: ${esc(e.message)}</p></div>`));
-  if (googleOk) api('/api/saas/google/campanhas?periodo=LAST_7_DAYS').then((rows) => {
-    const t = rows.reduce((a, r) => ({ gasto: a.gasto + r.gasto_brl, cliques: a.cliques + r.cliques, conv: a.conv + r.conversoes }), { gasto: 0, cliques: 0, conv: 0 });
-    d.insertAdjacentHTML('beforeend', `<div class="card"><h3>Google Ads · últimos 7 dias</h3><p style="font-size:24px;margin:8px 0 2px">${brl(t.gasto)}</p><p class="muted">${t.cliques.toLocaleString('pt-BR')} cliques · ${t.conv.toLocaleString('pt-BR')} conversões</p></div>`);
-  }).catch((e) => d.insertAdjacentHTML('beforeend', `<div class="card"><h3>Google Ads</h3><p class="muted">Não consegui ler o desempenho: ${esc(e.message)}</p></div>`));
+  const feitos = passos.filter(([f]) => f).length;
+  const cliente = (S.eu.clientes || []).find((k) => k.id === S.eu.cliente_atual);
+  const k = c.campanhas || { usadas: 0, limite: 0 };
+  const pct = k.limite ? Math.min(100, Math.round((k.usadas / k.limite) * 100)) : 0;
+  const recentes = S.campanhas.slice(0, 5);
+  const ativas = S.campanhas.filter((x) => x.status === 'ativada').length;
+  const linhaCamp = (x) => {
+    const sp = x.spec || {};
+    const info = x.plataforma === 'google' ? 'Google · Pesquisa' : `Meta · ${OBJ_ROT[sp.objetivo] || 'objetivo a definir'}`;
+    return `<li><button type="button" class="in-camp" data-camp="${x.id}">
+      ${selo(x.status)}<span class="in-camp-nome"><b>${esc(sp.nome || '(sem nome)')}</b><small>${esc(info)}${sp.orcamento_diario_brl ? ' · ' + brl(sp.orcamento_diario_brl) + '/dia' : ''}</small></span>
+      <span class="in-camp-data">${dataBr(x.created_at)}</span></button></li>`;
+  };
+  secao(v, `<header class="ph">
+      <div><p class="ph-olho">Início${cliente ? ' · ' + esc(cliente.nome) : ''}</p><h2>Olá, ${esc((c.nome || '').split(' ')[0] || 'tudo bem')}</h2><p>Nada vai ao ar sem a sua confirmação.</p></div>
+      <div class="ph-acoes"><button class="btn${conectado ? ' primary' : ''}" data-ir="campanhas">Nova campanha <span aria-hidden="true">→</span></button></div>
+    </header>
+    ${feitos < passos.length ? `<section class="card in-passos"><div class="in-passos-cab"><h3>Primeiros passos</h3><span class="ph-olho">${feitos} de ${passos.length}</span></div>
+      <div class="in-progresso" role="progressbar" aria-valuemin="0" aria-valuemax="${passos.length}" aria-valuenow="${feitos}" aria-label="Primeiros passos concluídos"><i style="transform:scaleX(${feitos / passos.length})"></i></div>
+      <ul class="sa-passos">${passos.map(([f, t]) => `<li class="${f ? 'feito' : ''}"><div class="bola">${f ? '✓' : ''}</div><span>${t}</span></li>`).join('')}</ul></section>` : ''}
+    <section class="card in-numeros" aria-labelledby="t-num">
+      <div class="in-sec-cab"><h3 id="t-num">Últimos 7 dias</h3>${conectado ? '<a class="link" data-ir="dashboard">Ver dashboard</a>' : ''}</div>
+      <div id="numeros">${conectado ? '<p class="muted">Lendo o desempenho das contas…</p>' : `<div class="vazio"><span class="vazio-disco" aria-hidden="true"></span><div><p class="ph-olho">Sem contas conectadas</p><p class="vazio-tit">Conecte uma conta para ver os números aqui.</p><p class="muted">Investimento, cliques e campanhas ativas do Meta Ads e do Google Ads aparecem nesta área assim que as chaves forem salvas.</p>${S.eu.suporte ? '' : '<button class="btn primary" id="bIntegrarN">Integrar para anunciar</button>'}</div></div>`}</div>
+    </section>
+    <div class="in-grade">
+      <section class="card in-recentes" aria-labelledby="t-rec">
+        <div class="in-sec-cab"><h3 id="t-rec">Campanhas recentes</h3>${S.campanhas.length ? `<a class="link" data-ir="campanhas">Ver todas (${S.campanhas.length})</a>` : ''}</div>
+        ${recentes.length ? `<ul class="in-lista">${recentes.map(linhaCamp).join('')}</ul>`
+          : `<div class="vazio compacto"><span class="vazio-disco" aria-hidden="true"></span><p class="vazio-tit">Nenhuma campanha ainda.</p><p class="muted">Descreva o que quer anunciar e a IA monta o rascunho. Ela nasce pausada.</p><button class="btn primary" data-ir="campanhas">Criar a primeira</button></div>`}
+      </section>
+      <aside class="in-lado">
+        <section class="card in-cota"><div class="in-sec-cab"><h3>Campanhas do mês</h3><span class="ph-olho">${esc(c.plano_nome || '')}</span></div>
+          <p class="in-cota-num"><b>${k.usadas}</b> de ${k.limite}</p>
+          <div class="cota-barra"><i style="width:${pct}%" class="${k.usadas >= k.limite ? 'cheia' : ''}"></i></div>
+          <p class="muted">${ativas} ativa${ativas === 1 ? '' : 's'} agora${k.extras ? ` · ${k.extras} avulsa${k.extras > 1 ? 's' : ''} disponíve${k.extras > 1 ? 'is' : 'l'}` : ''}. O limite volta no início de cada mês.</p></section>
+        ${conectado ? '' : '<div class="card" id="suporteBox"><h3>Ajuda para integrar</h3><p class="muted">Carregando…</p></div>'}
+        ${S.campanhas.length ? '' : `<div class="card sa-video"><h3>Veja a MidIAut em ação</h3>
+          <video controls playsinline preload="metadata" poster="/video/demo-midiaut-poster.jpg" aria-label="Vídeo demonstrativo da MidIAut"><source src="/video/demo-midiaut.mp4" type="video/mp4">Seu navegador não toca este vídeo.</video>
+          <p class="muted">Cerca de 1 minuto: do pedido à campanha pronta para revisar. Os dados do vídeo são ilustrativos.</p></div>`}
+      </aside>
+    </div>`);
+  v.querySelectorAll('[data-ir]').forEach((a) => { if (a.tagName !== 'BUTTON') { a.setAttribute('role', 'link'); a.tabIndex = 0; } const ir = () => irPara(a.dataset.ir); a.addEventListener('click', ir); if (a.tagName !== 'BUTTON') a.addEventListener('keydown', (e) => { if (e.key === 'Enter') ir(); }); });
+  v.querySelectorAll('[data-camp]').forEach((b) => b.addEventListener('click', () => { const x = S.campanhas.find((y) => y.id === Number(b.dataset.camp)); if (!x) return; if (x.plataforma === 'google') abrirGoogleDetalhe(x); else abrirEditor(x.id); }));
+  const bi = $('#bIntegrarN'); if (bi) bi.addEventListener('click', () => abrirIntegrar());
+  if (!conectado) { pintarSuporte(); return; }
+
+  // Números da semana: Meta e Google juntos; cada plataforma que falhar aparece com o motivo
+  const [rm, rg] = await Promise.allSettled([
+    metaOk ? api('/api/saas/meta/desempenho?nivel=campaign&periodo=last_7d') : Promise.resolve(null),
+    googleOk ? api('/api/saas/google/campanhas?periodo=LAST_7_DAYS') : Promise.resolve(null),
+  ]);
+  const box = $('#numeros'); if (!box) return;
+  const m = rm.status === 'fulfilled' && rm.value ? rm.value.reduce((a, r) => ({ gasto: a.gasto + Number(r.spend || 0), cliques: a.cliques + Number(r.clicks || 0), imp: a.imp + Number(r.impressions || 0) }), { gasto: 0, cliques: 0, imp: 0 }) : null;
+  const g = rg.status === 'fulfilled' && rg.value ? rg.value.reduce((a, r) => ({ gasto: a.gasto + Number(r.gasto_brl || 0), cliques: a.cliques + Number(r.cliques || 0), imp: a.imp + Number(r.impressoes || 0) }), { gasto: 0, cliques: 0, imp: 0 }) : null;
+  const t = [m, g].filter(Boolean).reduce((a, x) => ({ gasto: a.gasto + x.gasto, cliques: a.cliques + x.cliques, imp: a.imp + x.imp }), { gasto: 0, cliques: 0, imp: 0 });
+  const n = (x) => Number(x).toLocaleString('pt-BR');
+  const kpi = (rot, val, nota = '') => `<div class="in-kpi"><span class="ph-olho">${rot}</span><b>${val}</b>${nota ? `<small>${nota}</small>` : ''}</div>`;
+  const plat = (nome, x, r, ok) => (!ok ? '' : x ? `<li><b>${nome}</b><span>${brl(x.gasto)} · ${n(x.cliques)} cliques · ${n(x.imp)} impressões</span></li>`
+    : `<li class="falhou"><b>${nome}</b><span>Não consegui ler o desempenho: ${esc(r.reason?.message || 'erro')}</span></li>`);
+  box.innerHTML = `<div class="in-kpis">${kpi('Investimento', brl(t.gasto))}${kpi('Cliques', n(t.cliques), t.imp ? `CTR ${(t.cliques / t.imp * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%` : '')}${kpi('Impressões', n(t.imp))}${kpi('Campanhas ativas', n(ativas), `de ${S.campanhas.length} no total`)}</div>
+    <ul class="in-plats">${plat('Meta Ads', m, rm, metaOk)}${plat('Google Ads', g, rg, googleOk)}</ul>`;
 }
+
+// Selo de status da campanha: glifo + texto (ativa = círculo cheio, pausada = vazado, rascunho = tracejado)
+const SELO_ROT = { ativada: 'Ativa', criada_pausada: 'Pausada', rascunho: 'Rascunho', criando: 'Criando', ativando: 'Ativando', erro: 'Com erro' };
+const selo = (st) => `<span class="selo" data-s="${esc(st)}">${esc(SELO_ROT[st] || (STATUS_ROT[st] || [st])[0])}</span>`;
 
 
 // ---------------- Dashboard (pacote BI + relatórios) ----------------
@@ -187,7 +251,7 @@ const pct = (n) => (n === null || n === undefined ? '—' : `${nPt(n, 2)}%`);
 const brlOuTraco = (n) => (n === null || n === undefined ? '—' : brl(n));
 
 function dashBloqueado(v) {
-  pintar(v, `<div class="view-head"><div><h2>Dashboard</h2><p>Os principais números das suas campanhas do Meta e do Google, em um lugar só.</p></div></div>
+  pintar(v, `<header class="ph"><div><p class="ph-olho">Dashboard</p><h2>Dashboard</h2><p>Os principais números das suas campanhas do Meta e do Google, em um lugar só.</p></div></header>
     <div class="card dash-lock"><h3>Disponível no pacote BI + relatórios</h3>
       <p class="muted">Por ${brl(S.eu.bi_preco || 50)} por mês, em qualquer plano, você acompanha o resultado de todas as campanhas sem abrir cada plataforma.</p>
       <ul class="plano-lista"><li>Investimento, impressões, cliques e conversões</li><li>CTR, custo por clique (CPC), custo por mil impressões (CPM) e taxa de conversão</li><li>Custo por conversão, total e por plataforma</li><li>Ranking das campanhas e comparação Meta × Google</li><li>Períodos de 7, 14 e 30 dias, este mês e o mês passado</li><li>Download dos números em planilha (CSV)</li></ul>
@@ -204,28 +268,116 @@ function csvDash(d) {
   return '﻿' + [cab, ...d.campanhas.map(lin)].map((l) => l.map(cel).join(';')).join('\r\n');
 }
 
+// Contrato de /api/saas/dashboard. Além de total, plataformas e campanhas, campos OPCIONAIS (bloco some sem eles):
+//   anterior: { total }                                   mesmos KPIs no período imediatamente anterior
+//   serie:    [{ data: 'AAAA-MM-DD', gasto, impressoes, cliques, conversoes }]   Meta + Google por dia
+//   regioes:  [{ uf, gasto, impressoes, cliques, conversoes }]                   só Meta (breakdown por estado)
+//   horarios: [{ dia: 0-6 (0 = domingo), hora: 0-23, gasto, cliques, conversoes }] só Meta (fuso da conta)
+//   publico:  [{ idade: '18-24'…'65+', genero: 'female'|'male', gasto, cliques, conversoes }]  só Meta
 async function viewDashboard(v) {
   await carregarEu();
   if (!S.eu.conta.bi) return dashBloqueado(v);
   const periodo = S.dashPeriodo || 'last_7d';
-  pintar(v, `<div class="view-head"><div><h2>Dashboard</h2><p>Meta e Google juntos. Atualizado a cada abertura.</p></div></div><div class="card"><p class="muted">Carregando os números…</p></div>`);
-  let d; try { d = await api(`/api/saas/dashboard?periodo=${periodo}`); } catch (e) { if (e.status === 402) { await carregarEu(); return dashBloqueado(v); } return pintar(v, `<div class="card"><p class="muted">Não consegui carregar: ${esc(e.message)}</p></div>`); }
-  const t = d.total; const m = d.plataformas.meta; const g = d.plataformas.google;
-  const kpi = (nome, valor, dica) => `<div class="kpi"><span class="kpi-n">${nome}</span><b>${valor}</b>${dica ? `<small>${dica}</small>` : ''}</div>`;
+  const cliente = (S.eu.clientes || []).find((k) => k.id === S.eu.cliente_atual);
+  const cab = (desc, acoes = '') => `<header class="ph"><div><p class="ph-olho">Dashboard${cliente ? ' · ' + esc(cliente.nome) : ''}</p><h2>Dashboard</h2><p>${desc}</p></div>${acoes ? `<div class="ph-acoes">${acoes}</div>` : ''}</header>`;
+  const primeira = !v.querySelector('.db-numeros'); // anima a entrada só ao abrir a tela, não a cada troca de período
+  if (primeira) pintar(v, `${cab('Meta e Google juntos. Atualizado a cada abertura.')}<div class="card"><p class="muted">Carregando os números…</p></div>`);
+  else v.querySelector('.db-corpo')?.setAttribute('aria-busy', 'true');
+  let d; try { d = await api(`/api/saas/dashboard?periodo=${periodo}`); } catch (e) { if (e.status === 402) { await carregarEu(); return dashBloqueado(v); } return pintar(v, `${cab('Meta e Google juntos.')}<div class="card"><p class="muted">Não consegui carregar: ${esc(e.message)}</p></div>`); }
+  const t = d.total; const m = d.plataformas.meta; const g = d.plataformas.google; const ant = d.anterior?.total;
+  const serie = Array.isArray(d.serie) && d.serie.length > 1 ? d.serie : null;
+  const regioes = Array.isArray(d.regioes) && d.regioes.length ? d.regioes : null;
+  const horarios = Array.isArray(d.horarios) && d.horarios.some((h) => h.conversoes || h.gasto) ? d.horarios : null;
+  const publico = Array.isArray(d.publico) && d.publico.some((x) => x.conversoes) ? d.publico : null;
   const gastoTot = (m.gasto + g.gasto) || 0;
-  const barra = (nome, x, cor) => `<div class="dash-plat"><div class="dash-plat-top"><b>${nome}</b><span>${brl(x.gasto)} · ${gastoTot ? nPt((x.gasto / gastoTot) * 100) : 0}% do investimento</span></div>
-    <div class="dash-barra"><i style="width:${gastoTot ? (x.gasto / gastoTot) * 100 : 0}%;background:${cor}"></i></div>
-    <p class="muted">${nPt(x.cliques)} cliques · ${nPt(x.conversoes, 1)} conversões · CPC ${brlOuTraco(x.cpc)} · custo/conv. ${brlOuTraco(x.custo_conversao)}</p></div>`;
-  const aviso2 = ['meta', 'google'].filter((k) => !d.conectado[k].ok).map((k) => `<p class="muted"><b>${k === 'meta' ? 'Meta Ads' : 'Google Ads'}:</b> ${esc(d.conectado[k].erro)}</p>`).join('');
-  const linhas = d.campanhas.map((c) => `<tr><td><span class="tag ${c.plataforma}">${c.plataforma === 'meta' ? 'Meta' : 'Google'}</span></td><td>${esc(c.nome)}</td><td class="num">${brl(c.gasto)}</td><td class="num">${nPt(c.cliques)}</td><td class="num">${pct(c.ctr)}</td><td class="num">${brlOuTraco(c.cpc)}</td><td class="num">${nPt(c.conversoes, 1)}</td><td class="num">${brlOuTraco(c.custo_conversao)}</td></tr>`).join('');
-  pintar(v, `<div class="view-head"><div><h2>Dashboard</h2><p>${esc(d.periodo_nome)} · Meta e Google juntos${S.eu.conta.bi_ate ? ` · BI ativo até ${dataBr(S.eu.conta.bi_ate)}` : ''}</p></div>
-      <div class="dash-ctl"><select id="dashPer" aria-label="Período">${d.periodos.map((p) => `<option value="${p.id}" ${p.id === d.periodo ? 'selected' : ''}>${esc(p.nome)}</option>`).join('')}</select><button class="btn" id="dashCsv" ${d.campanhas.length ? '' : 'disabled'}>Baixar planilha</button></div></div>
-    ${aviso2 ? `<div class="card">${aviso2}</div>` : ''}
-    <div class="kpis">${kpi('Investimento', brl(t.gasto))}${kpi('Conversões', nPt(t.conversoes, 1), 'compras, contatos e conversas')}${kpi('Custo por conversão', brlOuTraco(t.custo_conversao))}${kpi('Cliques', nPt(t.cliques), `CTR ${pct(t.ctr)}`)}${kpi('Impressões', nPt(t.impressoes), `CPM ${brlOuTraco(t.cpm)}`)}${kpi('CPC médio', brlOuTraco(t.cpc))}${kpi('Taxa de conversão', pct(t.taxa_conversao), 'conversões por clique')}</div>
-    <div class="card"><h3>Meta × Google</h3>${barra('Meta Ads', m, '#B6FF45')}${barra('Google Ads', g, '#7AA7FF')}</div>
-    <div class="card"><h3>Campanhas</h3>${d.campanhas.length ? `<div class="tabela-rolar"><table class="dash-tab"><thead><tr><th></th><th>Campanha</th><th class="num">Investimento</th><th class="num">Cliques</th><th class="num">CTR</th><th class="num">CPC</th><th class="num">Conv.</th><th class="num">Custo/conv.</th></tr></thead><tbody>${linhas}</tbody></table></div>` : '<p class="muted">Ainda não há campanhas com dados neste período.</p>'}
-      <p class="muted" style="margin-top:10px">Conversões do Meta somam compras, contatos (leads) e conversas iniciadas; as do Google vêm do que você configurou como conversão na conta.</p></div>`);
-  $('#dashPer').addEventListener('change', (e) => { S.dashPeriodo = e.target.value; viewDashboard(v); });
+  const parte = (x) => (gastoTot ? (x / gastoTot) * 100 : 0);
+  const maxCamp = Math.max(0, ...d.campanhas.map((c) => c.gasto));
+  const PER_CURTO = { last_7d: '7 dias', last_14d: '14 dias', last_30d: '30 dias', this_month: 'Este mês', last_month: 'Mês passado' };
+  const sp = (f) => (serie ? G.spark(serie.map(f)) : '');
+  const big = (nome, valor, nota, varia, spark, destaque = false) => `<div class="db-kpi${destaque ? ' destaque' : ''}"><span class="ph-olho">${nome}</span><b>${valor}</b>
+    <div class="db-kpi-pe">${varia ? `${varia}<small>vs. período anterior</small>` : `<small>${nota}</small>`}</div>${spark}</div>`;
+  const mini = (nome, valor) => `<div><span class="ph-olho">${nome}</span><b>${valor}</b></div>`;
+  const aviso2 = ['meta', 'google'].filter((k) => !d.conectado[k].ok).map((k) => `<li><b>${k === 'meta' ? 'Meta Ads' : 'Google Ads'}</b><span>${esc(d.conectado[k].erro)}</span></li>`).join('');
+  const comp = [['Investimento', brl(m.gasto), brl(g.gasto)], ['Cliques', nPt(m.cliques), nPt(g.cliques)], ['CTR', pct(m.ctr), pct(g.ctr)], ['CPC', brlOuTraco(m.cpc), brlOuTraco(g.cpc)], ['Conversões', nPt(m.conversoes, 1), nPt(g.conversoes, 1)], ['Custo por conversão', brlOuTraco(m.custo_conversao), brlOuTraco(g.custo_conversao)]];
+  const linhas = d.campanhas.map((c, i) => `<tr><td class="db-pos">${String(i + 1).padStart(2, '0')}</td><td><div class="db-camp"><b>${esc(c.nome)}</b><span class="db-plat" data-p="${c.plataforma}">${c.plataforma === 'meta' ? 'Meta' : 'Google'}</span></div></td>
+    <td class="num"><div class="db-gasto"><span>${brl(c.gasto)}</span><i style="transform:scaleX(${maxCamp ? c.gasto / maxCamp : 0})"></i></div></td><td class="num">${nPt(c.cliques)}</td><td class="num">${pct(c.ctr)}</td><td class="num">${brlOuTraco(c.cpc)}</td><td class="num">${nPt(c.conversoes, 1)}</td><td class="num">${brlOuTraco(c.custo_conversao)}</td></tr>`).join('');
+  const dest = G.destaques(d);
+  const temMeta = m.impressoes > 0; const temGoogle = g.impressoes > 0;
+  const segFunil = temMeta && temGoogle ? `<div class="db-seg" role="group" aria-label="Plataforma do funil">${[['total', 'Ambos'], ['meta', 'Meta'], ['google', 'Google']].map(([k, n2]) => `<button type="button" data-funil="${k}" aria-pressed="${k === 'total'}">${n2}</button>`).join('')}</div>` : '';
+  const segMet = `<div class="db-seg" role="group" aria-label="Métrica do gráfico">${Object.entries(G.METRICAS).map(([k, x]) => `<button type="button" data-met="${k}" aria-pressed="${k === (S.dashMet || 'gasto')}"><span class="rot-l">${k === 'custo' ? 'Custo/conv.' : x.nome}</span><span class="rot-c" aria-hidden="true">${{ gasto: 'Invest.', conversoes: 'Conv.', cliques: 'Cliques', custo: 'Custo' }[k]}</span></button>`).join('')}</div>`;
+  const ufSel = regioes ? [...regioes].sort((a, b) => b.gasto - a.gasto)[0].uf : null;
+  const melhor = horarios ? G.melhorFaixa(horarios) : null;
+
+  pintar(v, `${cab(`${esc(d.periodo_nome)} · Meta e Google juntos${S.eu.conta.bi_ate ? ` · BI ativo até ${dataBr(S.eu.conta.bi_ate)}` : ''}`,
+      `<div class="db-periodos" role="group" aria-label="Período">${d.periodos.map((p) => `<button type="button" class="cp-filtro" data-per="${p.id}" aria-pressed="${p.id === d.periodo}">${esc(PER_CURTO[p.id] || p.nome)}</button>`).join('')}</div><button class="btn" id="dashCsv" ${d.campanhas.length ? '' : 'disabled'}>Baixar planilha</button>`)}
+    <div class="db-corpo">
+    ${aviso2 ? `<div class="card db-avisos"><ul>${aviso2}</ul></div>` : ''}
+    <section class="card db-numeros" aria-label="Números principais">
+      <div class="db-kpis">${big('Investimento', brl(t.gasto), `CPM ${brlOuTraco(t.cpm)}`, ant && G.variacao(t.gasto, ant.gasto, 'neutro'), sp((x) => x.gasto))}${big('Conversões', nPt(t.conversoes, 1), `${pct(t.taxa_conversao)} dos cliques`, ant && G.variacao(t.conversoes, ant.conversoes, 'mais'), sp((x) => x.conversoes))}${big('Custo por conversão', brlOuTraco(t.custo_conversao), 'quanto custou cada resultado', ant && G.variacao(t.custo_conversao, ant.custo_conversao, 'menos'), sp(G.cpa), true)}${big('Cliques', nPt(t.cliques), `CTR ${pct(t.ctr)}`, ant && G.variacao(t.cliques, ant.cliques, 'mais'), sp((x) => x.cliques))}</div>
+      <div class="db-minis">${mini('Impressões', nPt(t.impressoes))}${mini('CPM', brlOuTraco(t.cpm))}${mini('CPC médio', brlOuTraco(t.cpc))}${mini('Taxa de conversão', pct(t.taxa_conversao))}</div>
+    </section>
+    ${dest.length ? `<section class="db-dest" aria-labelledby="t-dest"><div class="in-sec-cab"><h3 id="t-dest">Destaques do período</h3><span class="ph-olho">Lidos dos seus números</span></div>
+      <ul>${dest.map((x) => `<li><span class="ph-olho">${x.olho}</span><b${x.bom === false ? ' class="ruim"' : ''}>${x.valor}</b><p>${x.texto}</p></li>`).join('')}</ul></section>` : ''}
+    <div class="db-linha2">
+      ${serie ? `<section class="card db-evo" aria-labelledby="t-evo"><div class="in-sec-cab"><h3 id="t-evo">Evolução diária</h3>${segMet}</div><div id="grafLinha"></div></section>` : ''}
+      ${t.impressoes ? `<section class="card db-funil" aria-labelledby="t-fu"><div class="in-sec-cab"><h3 id="t-fu">Funil</h3>${segFunil}</div><div id="funil">${G.funil(t)}</div></section>` : ''}
+    </div>
+    ${regioes ? `<section class="card db-mapa" aria-labelledby="t-uf"><div class="in-sec-cab"><h3 id="t-uf">Resultado por estado</h3><div class="db-seg" role="group" aria-label="Métrica do mapa"><button type="button" data-mapa="gasto" aria-pressed="true">Investimento</button><button type="button" data-mapa="conversoes" aria-pressed="false">Conversões</button></div></div>
+        <div class="uf-corpo"><div id="ufMapa" class="uf-mapa"></div><div class="uf-lado" id="ufLado">${G.mapaLado(regioes, 'gasto', ufSel)}</div></div>
+        <p class="muted db-nota">Só Meta Ads: o Google não separa o resultado por estado nesta visão.</p></section>` : ''}
+    ${horarios || publico ? `<div class="db-linha3">
+      ${horarios ? `<section class="card db-hor" aria-labelledby="t-hc"><div class="in-sec-cab"><h3 id="t-hc">Melhores horários</h3><div class="db-seg" role="group" aria-label="Métrica dos horários"><button type="button" data-calor="conversoes" aria-pressed="true">Conversões</button><button type="button" data-calor="custo" aria-pressed="false">Custo/conv.</button></div></div>
+      ${melhor ? `<p class="hc-resumo"><b>${G.DIA[melhor.dia]}, das ${melhor.de}h às ${melhor.ate}h</b> foi a faixa com a conversão mais barata: ${brl(melhor.cpa)} cada, ${nPt(melhor.conv)} conversões.</p>` : ''}
+      <div class="hc-rolar" id="calor">${G.calor(horarios, 'conversoes')}</div>
+      <div class="hc-leg" aria-hidden="true"><span id="calorLeg">Menos conversões</span><i></i><span id="calorLeg2">Mais conversões</span></div>
+      <p class="muted db-nota">Só Meta Ads, no fuso horário da conta de anúncios.</p></section>` : ''}
+      ${publico ? `<section class="card db-pub" aria-labelledby="t-pb"><div class="in-sec-cab"><h3 id="t-pb">Quem converte</h3><span class="ph-olho">Conversões · Meta</span></div>${G.publico(publico)}</section>` : ''}
+    </div>` : ''}
+    <section class="card db-plats" aria-labelledby="t-mg">
+      <div class="in-sec-cab"><h3 id="t-mg">Meta × Google</h3><span class="ph-olho">Divisão do investimento</span></div>
+      <div class="db-split" role="img" aria-label="Meta ${nPt(parte(m.gasto))}% e Google ${nPt(parte(g.gasto))}% do investimento"><i class="meta" style="flex-grow:${parte(m.gasto) || 0.0001}"></i><i class="google" style="flex-grow:${parte(g.gasto) || 0.0001}"></i></div>
+      <div class="db-split-leg"><span><i class="meta"></i>Meta Ads <b>${nPt(parte(m.gasto))}%</b></span><span><i class="google"></i>Google Ads <b>${nPt(parte(g.gasto))}%</b></span></div>
+      <div class="tabela-rolar"><table class="db-comp"><thead><tr><th></th><th class="num">Meta Ads</th><th class="num">Google Ads</th></tr></thead><tbody>${comp.map(([n, a, b2]) => `<tr><th scope="row">${n}</th><td class="num">${a}</td><td class="num">${b2}</td></tr>`).join('')}</tbody></table></div>
+    </section>
+    <section class="card db-camps" aria-labelledby="t-dc">
+      <div class="in-sec-cab"><h3 id="t-dc">Campanhas</h3><span class="ph-olho">Por investimento · ${esc(PER_CURTO[d.periodo] || d.periodo_nome)}</span></div>
+      ${d.campanhas.length ? `<div class="tabela-rolar"><table class="dash-tab db-tab"><thead><tr><th></th><th>Campanha</th><th class="num">Investimento</th><th class="num">Cliques</th><th class="num">CTR</th><th class="num">CPC</th><th class="num">Conv.</th><th class="num">Custo/conv.</th></tr></thead><tbody>${linhas}</tbody></table></div>`
+        : '<div class="vazio compacto"><span class="vazio-disco" aria-hidden="true"></span><p class="vazio-tit">Ainda não há campanhas com dados neste período.</p><p class="muted">Os números aparecem assim que uma campanha ativa começa a entregar.</p></div>'}
+      <p class="muted db-nota">Conversões do Meta somam compras, contatos (leads) e conversas iniciadas; as do Google vêm do que você configurou como conversão na conta.</p>
+    </section>
+    </div>`);
+
+  // segmentados: marca o botão escolhido dentro do grupo
+  const marcar = (grupo, b) => grupo.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  if (serie) {
+    G.linha($('#grafLinha'), serie, S.dashMet || 'gasto', primeira);
+    v.querySelectorAll('[data-met]').forEach((b) => b.addEventListener('click', () => { S.dashMet = b.dataset.met; marcar(b.parentElement, b); G.linha($('#grafLinha'), serie, S.dashMet, false); }));
+  }
+  const fu = $('#funil');
+  if (fu) {
+    if (primeira) G.entrarFunil(fu);
+    v.querySelectorAll('[data-funil]').forEach((b) => b.addEventListener('click', () => { marcar(b.parentElement, b); fu.innerHTML = G.funil(b.dataset.funil === 'total' ? t : d.plataformas[b.dataset.funil]); G.entrarFunil(fu); }));
+  }
+  if (regioes) {
+    let met = 'gasto'; let sel = ufSel; let mapa = null; const caixa = $('#ufMapa');
+    const lado = () => { $('#ufLado').innerHTML = G.mapaLado(regioes, met, sel); };
+    G.carregarMalha().then((malha) => { if (caixa.isConnected) mapa = G.mapaBR(caixa, malha, regioes, { met, sel, animar: primeira, aoEscolher: (uf) => { sel = uf; lado(); } }); })
+      .catch(() => { caixa.innerHTML = '<p class="muted">Não consegui carregar o mapa agora. O ranking ao lado continua valendo.</p>'; });
+    v.querySelector('.db-mapa').addEventListener('click', (e) => {
+      const r = e.target.closest('.uf-rank [data-uf]'); if (r) { sel = r.dataset.uf; if (mapa) mapa.escolher(sel); else lado(); return; }
+      const mb = e.target.closest('[data-mapa]'); if (mb) { met = mb.dataset.mapa; marcar(mb.parentElement, mb); if (mapa) mapa.metrica(met); lado(); }
+    });
+  }
+  if (publico && primeira) G.entrarBarras(v.querySelector('.db-pub'), '.pb-barras i');
+  if (horarios) {
+    const cx = $('#calor'); G.ligarCalor(cx, horarios); if (primeira) G.entrarCalor(cx);
+    v.querySelectorAll('[data-calor]').forEach((b) => b.addEventListener('click', () => {
+      marcar(b.parentElement, b); cx.innerHTML = G.calor(horarios, b.dataset.calor); G.ligarCalor(cx, horarios);
+      const custo = b.dataset.calor === 'custo'; $('#calorLeg').textContent = custo ? 'Conversão mais cara' : 'Menos conversões'; $('#calorLeg2').textContent = custo ? 'Conversão mais barata' : 'Mais conversões';
+    }));
+  }
+  if (primeira && !G.reduz()) v.querySelectorAll('.db-dest li').forEach((li, i) => li.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: 120 + i * 70, easing: G.EASE, fill: 'backwards' }));
+  v.querySelectorAll('[data-per]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.per === d.periodo) return; S.dashPeriodo = b.dataset.per; viewDashboard(v); }));
   $('#dashCsv').addEventListener('click', () => {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csvDash(d)], { type: 'text/csv;charset=utf-8' }));
     a.download = `midiaut-kpis-${d.periodo}.csv`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -233,24 +385,112 @@ async function viewDashboard(v) {
 }
 
 // ---------------- Analytics (GA4) ----------------
+// Analytics v2. Campos opcionais de /api/saas/analytics (bloco some sem eles):
+//   anterior: totais do período anterior · regioes: [{ uf, sessoes, conversoes }] · cidades: [{ cidade, uf, sessoes, conversoes }]
+//   dispositivos: [{ tipo: 'mobile'|'desktop'|'tablet', sessoes, conversoes }] · totais.engajadas (funil do site)
 async function viewAnalytics(v) {
   const dias = [7, 14, 30, 90].includes(Number(S.diasGa)) ? Number(S.diasGa) : 7;
-  secao(v, `<div class="view-head"><div><h2>Analytics</h2><p>Visitas, origens e conversões do seu site, direto do Google Analytics 4.</p></div>
-    <div><select id="gaDias" aria-label="Período">${[7, 14, 30, 90].map((d) => `<option value="${d}" ${d === dias ? 'selected' : ''}>Últimos ${d} dias</option>`).join('')}</select></div></div><div id="gaCorpo"><p class="muted">Carregando...</p></div>`);
-  $('#gaDias').addEventListener('change', (e) => { S.diasGa = e.target.value; render(); });
-  const corpo = $('#gaCorpo');
+  const cliente = (S.eu?.clientes || []).find((k) => k.id === S.eu.cliente_atual);
+  const per = `<div class="db-periodos" role="group" aria-label="Período">${[7, 14, 30, 90].map((d) => `<button type="button" class="cp-filtro" data-dias="${d}" aria-pressed="${d === dias}">${d} dias</button>`).join('')}</div>`;
+  const cab = (desc) => `<header class="ph"><div><p class="ph-olho">Analytics${cliente ? ' · ' + esc(cliente.nome) : ''}</p><h2>Analytics</h2><p>${desc}</p></div><div class="ph-acoes">${per}</div></header>`;
+  const primeira = !v.querySelector('.an-corpo');
+  if (primeira) pintar(v, `${cab('Visitas, origens e conversões do seu site, direto do Google Analytics 4.')}<div class="card"><p class="muted">Carregando os números…</p></div>`);
+  else v.querySelector('.an-corpo')?.setAttribute('aria-busy', 'true');
+  const ligarPer = () => v.querySelectorAll('[data-dias]').forEach((b) => b.addEventListener('click', () => { if (Number(b.dataset.dias) === dias) return; S.diasGa = b.dataset.dias; viewAnalytics(v); }));
   let d;
   try { d = await api(`/api/saas/analytics?dias=${dias}`); }
-  catch (e) { corpo.innerHTML = `<div class="card"><p>${esc(e.message)}</p><button class="btn" id="gaChaves">Abrir Chaves de API</button></div>`; $('#gaChaves').addEventListener('click', () => { S.aba = 'chaves'; render(); }); return; }
-  const t = d.totais; const pct = (x) => (Number(x) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
-  const dur = (s) => `${Math.floor(s / 60)}m ${String(Math.round(s % 60)).padStart(2, '0')}s`;
-  const kpi = (r, val) => `<div class="card kpi"><p class="muted">${r}</p><p style="font-size:24px;margin:4px 0 0">${val}</p></div>`;
-  const max = Math.max(1, ...d.serie.map((x) => x.sessoes));
-  const dia = (s) => `${s.slice(6, 8)}/${s.slice(4, 6)}`;
-  corpo.innerHTML = `<div class="kpis">${kpi('Sessões', t.sessoes.toLocaleString('pt-BR'))}${kpi('Usuários', t.usuarios.toLocaleString('pt-BR'))}${kpi('Novos usuários', t.novos.toLocaleString('pt-BR'))}${kpi('Conversões (eventos-chave)', t.conversoes.toLocaleString('pt-BR'))}${kpi('Engajamento', pct(t.engajamento))}${kpi('Duração média', dur(t.duracao))}</div>
-    <div class="card"><h3>Sessões por dia</h3><div style="display:flex;align-items:flex-end;gap:3px;height:120px;margin-top:10px">${d.serie.map((x) => `<div title="${dia(x.data)}: ${x.sessoes} sessões, ${x.conversoes} conversões" style="flex:1;background:var(--accent,#c0392b);min-height:2px;height:${Math.max(2, Math.round((x.sessoes / max) * 100))}%"></div>`).join('') || '<p class="muted">Sem dados no período.</p>'}</div></div>
-    <div class="card"><h3>Principais origens</h3><div class="sa-tabela"><table><thead><tr><th>Origem / mídia</th><th>Sessões</th><th>Conversões</th><th>Engajamento</th></tr></thead><tbody>${d.origens.map((o) => `<tr><td>${esc(o.origem)}</td><td>${o.sessoes.toLocaleString('pt-BR')}</td><td>${o.conversoes.toLocaleString('pt-BR')}</td><td>${pct(o.engajamento)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Sem dados.</td></tr>'}</tbody></table></div></div>
-    <div class="card"><h3>Páginas mais vistas</h3><div class="sa-tabela"><table><thead><tr><th>Página</th><th>Visualizações</th><th>Usuários</th></tr></thead><tbody>${d.paginas.map((p) => `<tr><td>${esc(p.pagina)}</td><td>${p.visualizacoes.toLocaleString('pt-BR')}</td><td>${p.usuarios.toLocaleString('pt-BR')}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Sem dados.</td></tr>'}</tbody></table></div></div>`;
+  catch (e) {
+    pintar(v, `${cab('Visitas, origens e conversões do seu site, direto do Google Analytics 4.')}<div class="card vazio"><span class="vazio-disco" aria-hidden="true"></span><div><p class="vazio-tit">${/não está configurado/i.test(e.message) ? 'Conecte o Google Analytics para ver as visitas do site' : 'Não consegui ler o Google Analytics'}</p><p class="muted">${esc(e.message)}</p><button class="btn" id="gaChaves">Abrir Chaves de API</button></div></div>`);
+    ligarPer(); $('#gaChaves').addEventListener('click', () => irPara('chaves')); return;
+  }
+  const t = d.totais; const ant = d.anterior;
+  const taxa = (x) => (x && x.sessoes ? (x.conversoes / x.sessoes) * 100 : null);
+  const pctN = (x) => `${nPt(x * 100, 1)}%`;
+  const dur = (s2) => `${Math.floor(s2 / 60)}m ${String(Math.round(s2 % 60)).padStart(2, '0')}s`;
+  const serie = (d.serie || []).map((x) => ({ ...x, data: /^\d{8}$/.test(x.data) ? `${x.data.slice(0, 4)}-${x.data.slice(4, 6)}-${x.data.slice(6, 8)}` : x.data }));
+  const temSerie = serie.length > 1;
+  const sp = (f) => (temSerie ? G.spark(serie.map(f)) : '');
+  const big = (nome, valor, nota, varia, spark, destaque = false) => `<div class="db-kpi${destaque ? ' destaque' : ''}"><span class="ph-olho">${nome}</span><b>${valor}</b>
+    <div class="db-kpi-pe">${varia ? `${varia}<small>vs. período anterior</small>` : `<small>${nota}</small>`}</div>${spark}</div>`;
+  const mini = (nome, valor) => `<div><span class="ph-olho">${nome}</span><b>${valor}</b></div>`;
+  const MET_GA = {
+    sessoes: { nome: 'Sessões', fmt: (x) => nPt(x), eixo: (x) => G.compacto(x) },
+    conversoes: { nome: 'Conversões', fmt: (x) => nPt(x), eixo: (x) => G.compacto(x) },
+    taxa: { nome: 'Taxa de conversão', valor: taxa, fmt: (x) => (x === null ? '—' : `${nPt(x, 1)}%`), eixo: (x) => `${nPt(x, Number.isInteger(x) ? 0 : 1)}%` },
+  };
+  const MAPA_GA = { sessoes: { nome: 'Sessões', val: (r) => r.sessoes, fmt: (x) => nPt(x) }, conversoes: { nome: 'Conversões', val: (r) => r.conversoes, fmt: (x) => nPt(x) } };
+  const regioes = Array.isArray(d.regioes) && d.regioes.length ? d.regioes : null;
+  const cidades = Array.isArray(d.cidades) && d.cidades.length ? d.cidades : null;
+  const disp = Array.isArray(d.dispositivos) && d.dispositivos.some((x) => x.sessoes) ? d.dispositivos : null;
+  // lista com barras (origens, cidades, páginas)
+  const barras = (itens, rotV) => { const max = Math.max(1, ...itens.map((x) => x.v)); return `<ol class="an-lista">${itens.map((x) => `<li><div class="an-lin"><span class="an-rot">${x.rot}${x.sub ? `<small>${x.sub}</small>` : ''}</span><b>${nPt(x.v)}</b><span class="an-extra">${x.extra || ''}</span></div><i style="transform:scaleX(${x.v / max})"></i></li>`).join('')}</ol><p class="an-leg"><span>${rotV}</span></p>`; };
+  // destaques calculados
+  const dest = [];
+  if (ant && ant.conversoes && t.conversoes !== null) { const p = ((t.conversoes - ant.conversoes) / ant.conversoes) * 100; if (Math.abs(p) >= 1) dest.push({ olho: 'Tendência', valor: `${p > 0 ? '+' : '−'}${nPt(Math.abs(p))}%`, bom: p > 0, texto: `${p > 0 ? 'mais' : 'menos'} conversões no site que no período anterior (${nPt(t.conversoes)} contra ${nPt(ant.conversoes)}).` }); }
+  else if (ant && ant.sessoes) { const p = ((t.sessoes - ant.sessoes) / ant.sessoes) * 100; if (Math.abs(p) >= 1) dest.push({ olho: 'Tendência', valor: `${p > 0 ? '+' : '−'}${nPt(Math.abs(p))}%`, bom: p > 0, texto: `${p > 0 ? 'mais' : 'menos'} visitas que no período anterior.` }); }
+  const origensBoas = (d.origens || []).filter((o) => o.sessoes >= t.sessoes * 0.05 && o.conversoes >= 3);
+  if (origensBoas.length >= 2) { const o = origensBoas.reduce((a2, x) => (taxa(x) > taxa(a2) ? x : a2)); dest.push({ olho: 'Origem', valor: `${nPt(taxa(o), 1)}%`, texto: `das visitas de “${esc(o.origem)}” viram conversão, a melhor taxa entre as origens.` }); }
+  if (cidades && t.sessoes) { const c = cidades[0]; dest.push({ olho: 'Cidade', valor: `${nPt((c.sessoes / t.sessoes) * 100)}%`, texto: `das visitas vêm de ${esc(c.cidade)}${cidades[1] ? `; depois, ${esc(cidades[1].cidade)}` : ''}.` }); }
+  if (disp) { const tot = G.soma(disp, 'sessoes'); const m = disp.find((x) => x.tipo === 'mobile'); if (m && tot) dest.push({ olho: 'Dispositivo', valor: `${nPt((m.sessoes / tot) * 100)}%`, texto: `das visitas são pelo celular${taxa(m) !== null ? `, convertendo ${nPt(taxa(m), 1)}% das sessões` : ''}.` }); }
+  const destaques = dest.slice(0, 4);
+  const ufSel = regioes ? regioes[0].uf : null;
+  const TIPO = { mobile: 'Celular', desktop: 'Computador', tablet: 'Tablet' };
+  const totDisp = disp ? G.soma(disp, 'sessoes') || 1 : 1;
+
+  pintar(v, `${cab(`Últimos ${dias} dias · visitas, origens e conversões do seu site, direto do Google Analytics 4.`)}
+    <div class="db-corpo an-corpo">
+    <section class="card db-numeros" aria-label="Números principais">
+      <div class="db-kpis">${big('Sessões', nPt(t.sessoes), `${nPt(t.usuarios)} usuários`, ant && G.variacao(t.sessoes, ant.sessoes, 'mais'), sp((x) => x.sessoes))}${big('Usuários', nPt(t.usuarios), `${nPt(t.novos)} novos`, ant && G.variacao(t.usuarios, ant.usuarios, 'mais'), '')}${big('Conversões', nPt(t.conversoes), 'eventos-chave', ant && G.variacao(t.conversoes, ant.conversoes, 'mais'), sp((x) => x.conversoes))}${big('Taxa de conversão', taxa(t) === null ? '—' : `${nPt(taxa(t), 2)}%`, 'das sessões', ant && G.variacao(taxa(t), taxa(ant), 'mais'), sp(taxa), true)}</div>
+      <div class="db-minis">${mini('Novos usuários', nPt(t.novos))}${mini('Engajamento', pctN(t.engajamento))}${mini('Duração média', dur(t.duracao))}${mini('Sessões engajadas', t.engajadas ? nPt(t.engajadas) : '—')}</div>
+    </section>
+    ${destaques.length ? `<section class="db-dest" aria-labelledby="t-adest"><div class="in-sec-cab"><h3 id="t-adest">Destaques do período</h3><span class="ph-olho">Lidos dos seus números</span></div>
+      <ul>${destaques.map((x) => `<li><span class="ph-olho">${x.olho}</span><b${x.bom === false ? ' class="ruim"' : ''}>${x.valor}</b><p>${x.texto}</p></li>`).join('')}</ul></section>` : ''}
+    <div class="db-linha2">
+      ${temSerie ? `<section class="card db-evo" aria-labelledby="t-aevo"><div class="in-sec-cab"><h3 id="t-aevo">Evolução diária</h3><div class="db-seg" role="group" aria-label="Métrica do gráfico">${Object.entries(MET_GA).map(([k, x]) => `<button type="button" data-gmet="${k}" aria-pressed="${k === (S.gaMet || 'sessoes')}"><span class="rot-l">${x.nome}</span><span class="rot-c" aria-hidden="true">${{ sessoes: 'Sessões', conversoes: 'Conv.', taxa: 'Taxa' }[k]}</span></button>`).join('')}</div></div><div id="gaLinha"></div></section>` : ''}
+      ${t.sessoes ? `<section class="card db-funil" aria-labelledby="t-afu"><div class="in-sec-cab"><h3 id="t-afu">Funil do site</h3></div><div id="gaFunil">${G.funilEtapas([
+        { nome: 'Sessões', v: nPt(t.sessoes), custo: `${nPt(t.usuarios)} usuários` },
+        ...(t.engajadas ? [{ nome: 'Engajadas', v: nPt(t.engajadas), custo: `${dur(t.duracao)} em média`, taxa: `${nPt((t.engajadas / t.sessoes) * 100, 1)}% das sessões engajaram` }] : []),
+        { nome: 'Conversões', v: nPt(t.conversoes), custo: 'eventos-chave', taxa: t.engajadas ? `${nPt((t.conversoes / t.engajadas) * 100, 1)}% das engajadas converteram` : `${nPt(taxa(t), 1)}% das sessões converteram` },
+      ])}</div></section>` : ''}
+    </div>
+    ${regioes ? `<section class="card db-mapa" aria-labelledby="t-auf"><div class="in-sec-cab"><h3 id="t-auf">Visitas por estado</h3><div class="db-seg" role="group" aria-label="Métrica do mapa"><button type="button" data-mapa="sessoes" aria-pressed="true">Sessões</button><button type="button" data-mapa="conversoes" aria-pressed="false">Conversões</button></div></div>
+      <div class="uf-corpo"><div id="ufMapa" class="uf-mapa"></div><div class="uf-lado" id="ufLado"></div></div>
+      <p class="muted db-nota">Visitas do Brasil, pela localização que o Google Analytics estima para cada sessão.</p></section>` : ''}
+    <div class="db-linha3 an-par">
+      ${(d.origens || []).length ? `<section class="card" aria-labelledby="t-aor"><div class="in-sec-cab"><h3 id="t-aor">Origens</h3><span class="ph-olho">Sessões · conversão</span></div>${barras(d.origens.slice(0, 7).map((o) => ({ rot: esc(o.origem), v: o.sessoes, extra: `${nPt(o.conversoes)} conv. · ${taxa(o) === null ? '—' : `${nPt(taxa(o), 1)}%`}` })), 'Taxa = conversões ÷ sessões da origem.')}</section>` : ''}
+      ${cidades ? `<section class="card" aria-labelledby="t-aci"><div class="in-sec-cab"><h3 id="t-aci">Cidades</h3><span class="ph-olho">Sessões · conversões</span></div>${barras(cidades.slice(0, 7).map((c) => ({ rot: esc(c.cidade), sub: c.uf || '', v: c.sessoes, extra: `${nPt(c.conversoes)} conv.` })), 'As 7 cidades com mais visitas.')}</section>` : ''}
+    </div>
+    <div class="db-linha3">
+      ${(d.paginas || []).length ? `<section class="card" aria-labelledby="t-apg"><div class="in-sec-cab"><h3 id="t-apg">Páginas mais vistas</h3><span class="ph-olho">Visualizações · usuários</span></div>${barras(d.paginas.slice(0, 7).map((p) => ({ rot: `<code>${esc(p.pagina)}</code>`, v: p.visualizacoes, extra: `${nPt(p.usuarios)} usuários` })), '')}</section>` : ''}
+      ${disp ? `<section class="card an-disp" aria-labelledby="t-adi"><div class="in-sec-cab"><h3 id="t-adi">Dispositivos</h3><span class="ph-olho">Sessões</span></div>
+        <div class="db-split an-split" role="img" aria-label="${disp.map((x) => `${TIPO[x.tipo] || x.tipo} ${nPt((x.sessoes / totDisp) * 100)}%`).join(', ')}">${disp.map((x, i) => `<i class="d${i}" style="flex-grow:${x.sessoes || 0.0001}"></i>`).join('')}</div>
+        <ul class="an-disp-l">${disp.map((x, i) => `<li><i class="d${i}"></i><span>${TIPO[x.tipo] || esc(x.tipo)}</span><b>${nPt((x.sessoes / totDisp) * 100)}%</b><small>${taxa(x) === null ? '—' : `${nPt(taxa(x), 1)}% convertem`}</small></li>`).join('')}</ul></section>` : ''}
+    </div>
+    </div>`);
+  ligarPer();
+  const marcar = (grupo, b) => grupo.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  const resumoDia = (x) => `${nPt(x.sessoes)} sessões · ${nPt(x.conversoes)} conv.`;
+  if (temSerie) {
+    G.linha($('#gaLinha'), serie, S.gaMet || 'sessoes', primeira, { metricas: MET_GA, resumoDia });
+    v.querySelectorAll('[data-gmet]').forEach((b) => b.addEventListener('click', () => { S.gaMet = b.dataset.gmet; marcar(b.parentElement, b); G.linha($('#gaLinha'), serie, S.gaMet, false, { metricas: MET_GA, resumoDia }); }));
+  }
+  if (primeira && $('#gaFunil')) G.entrarFunil($('#gaFunil'));
+  if (regioes) {
+    let met = 'sessoes'; let sel = ufSel; let mapa = null; const caixa = $('#ufMapa');
+    const ladoCfg = { metricas: MAPA_GA, fonte: 'do Brasil', detalhe: (x) => [['Sessões', nPt(x.sessoes)], ['Conversões', nPt(x.conversoes)], ['Taxa de conversão', taxa(x) === null ? '—' : `${nPt(taxa(x), 1)}%`]] };
+    const lado = () => { $('#ufLado').innerHTML = G.mapaLado(regioes, met, sel, ladoCfg); };
+    lado();
+    G.carregarMalha().then((malha) => { if (caixa.isConnected) mapa = G.mapaBR(caixa, malha, regioes, { met, sel, animar: primeira, metricas: MAPA_GA, base: 'sessoes', vazio: 'Sem visitas', textoPerto: 'Aproximar da área com visitas', aoEscolher: (uf) => { sel = uf; lado(); } }); })
+      .catch(() => { caixa.innerHTML = '<p class="muted">Não consegui carregar o mapa agora. O ranking ao lado continua valendo.</p>'; });
+    v.querySelector('.db-mapa').addEventListener('click', (e) => {
+      const r = e.target.closest('.uf-rank [data-uf]'); if (r) { sel = r.dataset.uf; if (mapa) mapa.escolher(sel); else lado(); return; }
+      const mb = e.target.closest('[data-mapa]'); if (mb) { met = mb.dataset.mapa; marcar(mb.parentElement, mb); if (mapa) mapa.metrica(met); lado(); }
+    });
+  }
+  if (primeira) {
+    v.querySelectorAll('.an-lista').forEach((l) => G.entrarBarras(l, 'li > i'));
+    if (!G.reduz()) v.querySelectorAll('.db-dest li').forEach((li, i) => li.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: 120 + i * 70, easing: G.EASE, fill: 'backwards' }));
+  }
 }
 
 // ---------------- Chaves de API ----------------
@@ -258,28 +498,46 @@ async function carregarChaves() { S.chaves = await api('/api/saas/chaves'); }
 
 async function viewChaves(v) {
   await carregarChaves();
-  secao(v, `<div class="view-head"><div><h2>Chaves de API</h2><p>Clique no <b>?</b> de cada campo para ver o passo a passo de como gerar. As chaves ficam criptografadas e não aparecem inteiras depois de salvas.</p></div></div>`);
+  const cliente = (S.eu.clientes || []).find((k) => k.id === S.eu.cliente_atual);
+  const estado = (g) => {
+    const obrig = g.campos.filter((c) => c.obrigatorio); const ok = obrig.filter((c) => c.definido).length;
+    return !obrig.length ? (g.campos.some((c) => c.definido) ? 'ok' : 'vazio') : ok === obrig.length ? 'ok' : ok ? 'parcial' : 'vazio';
+  };
+  const ROT = { ok: 'Configurada', parcial: 'Incompleta', vazio: 'Não configurada' };
+  secao(v, `<header class="ph"><div><p class="ph-olho">Chaves de API${cliente ? ' · ' + esc(cliente.nome) : ''}</p><h2>Chaves de API</h2><p>Clique no <b>?</b> de cada campo para ver o passo a passo de como gerar. As chaves ficam criptografadas e não aparecem inteiras depois de salvas.</p></div></header>`);
   for (const g of S.chaves.grupos) {
-    const t = S.testes[qualTeste(g.id)];
-    secao(v, `<section class="card" data-grupo="${g.id}">
-      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><h3>${esc(g.titulo)}</h3><p class="muted" style="margin:2px 0 0">${esc(g.intro)}</p></div>
-        <button class="btn" data-testar="${qualTeste(g.id)}">Testar conexão</button></div>
-      <div class="sa-res ${t ? (t.ok ? 'ok' : 'ruim') : 'hidden'}" id="res-${g.id}" style="margin-top:10px">${t ? esc(textoTeste(t)) : ''}</div>
-      ${g.campos.map((c) => campoChave(c)).join('')}</section>`);
+    const t = S.testes[qualTeste(g.id)]; const st = estado(g);
+    const faltam = g.campos.filter((c) => c.obrigatorio && !c.definido).length;
+    secao(v, `<section class="card ch-grupo" data-grupo="${g.id}">
+      <div class="ch-cab"><div><h3>${esc(g.titulo)}</h3><p class="muted">${esc(g.intro)}</p></div><span class="selo" data-s="${st}">${ROT[st]}${st === 'parcial' ? ` · falta${faltam > 1 ? 'm' : ''} ${faltam}` : ''}</span></div>
+      <div class="ch-campos">${g.campos.map((c) => campoChave(c)).join('')}</div>
+      <div class="sa-res ${t ? (t.ok ? 'ok' : 'ruim') : 'hidden'}" id="res-${g.id}">${t ? esc(textoTeste(t)) : ''}</div>
+      <div class="ch-pe"><button class="btn" data-testar="${qualTeste(g.id)}" ${st === 'vazio' ? 'disabled title="Salve as chaves antes de testar"' : ''}>Testar conexão</button><button class="btn primary" data-salvar-grupo="${g.id}" disabled>Salvar alterações</button></div></section>`);
   }
   v.querySelectorAll('.sa-ajuda-btn').forEach((b) => b.addEventListener('click', () => {
     const p = $(`#aj-${b.dataset.k}`); const abre = p.classList.contains('hidden'); p.classList.toggle('hidden', !abre); b.setAttribute('aria-expanded', abre);
   }));
-  v.querySelectorAll('[data-salvar]').forEach((b) => b.addEventListener('click', async () => {
-    const k = b.dataset.salvar; const inp = $(`#in-${k}`);
-    try { await api('/api/saas/chaves', { method: 'PUT', corpo: { chave: k, valor: inp.value } }); aviso('Chave salva.'); S.testes = {}; render(); } catch (e) { falha(e); }
-  }));
+  // Um "Salvar" por plataforma: liga quando algum campo do grupo tem texto e envia só os preenchidos (o servidor salva uma chave por vez)
+  v.querySelectorAll('.ch-grupo').forEach((sec) => {
+    const btn = sec.querySelector('[data-salvar-grupo]'); const ins = [...sec.querySelectorAll('input[id^="in-"]')];
+    const conta = () => { const n = ins.filter((i) => i.value.trim()).length; btn.disabled = !n; btn.textContent = n > 1 ? `Salvar ${n} alterações` : 'Salvar alterações'; };
+    ins.forEach((i) => { i.addEventListener('input', conta); i.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !btn.disabled) btn.click(); }); });
+    btn.addEventListener('click', async () => {
+      const cheios = ins.filter((i) => i.value.trim()); if (!cheios.length) return;
+      btn.disabled = true; btn.textContent = 'Salvando…';
+      let salvas = 0;
+      try {
+        for (const i of cheios) { await api('/api/saas/chaves', { method: 'PUT', corpo: { chave: i.id.slice(3), valor: i.value } }); salvas++; }
+        aviso(salvas > 1 ? `${salvas} chaves salvas.` : 'Chave salva.'); S.testes = {}; render();
+      } catch (e) { falha(e); if (salvas) { S.testes = {}; render(); } else conta(); }
+    });
+  });
   v.querySelectorAll('[data-remover]').forEach((b) => b.addEventListener('click', async () => {
     if (!confirm('Remover esta chave do sistema?')) return;
     try { await api(`/api/saas/chaves/${b.dataset.remover}`, { method: 'DELETE' }); aviso('Chave removida.'); S.testes = {}; render(); } catch (e) { falha(e); }
   }));
   v.querySelectorAll('[data-testar]').forEach((b) => b.addEventListener('click', async () => {
-    const qual = b.dataset.testar; b.disabled = true; b.textContent = 'Testando...';
+    const qual = b.dataset.testar; b.disabled = true; b.textContent = 'Testando…';
     try { S.testes[qual] = await api(`/api/saas/testar/${qual}`, { method: 'POST' }); } catch (e) { S.testes[qual] = { ok: false, erro: e.message }; }
     render();
   }));
@@ -295,9 +553,10 @@ function campoChave(c) {
   return `<div class="sa-campo">
     <div class="sa-campo-top">
       <label for="in-${c.chave}">${esc(c.rotulo)}</label>
-      ${c.obrigatorio ? '' : '<span class="muted" style="font-size:12px">opcional</span>'}
-      <button class="sa-ajuda-btn" type="button" data-k="${c.chave}" aria-expanded="false" aria-controls="aj-${c.chave}" title="Como conseguir">?</button>
-      ${c.definido ? '<span class="pill ok">salva</span>' : '<span class="pill">vazia</span>'}
+      ${c.obrigatorio || /opcional/i.test(c.rotulo) ? '' : '<span class="ch-opc">opcional</span>'}
+      <button class="sa-ajuda-btn" type="button" data-k="${c.chave}" aria-expanded="false" aria-controls="aj-${c.chave}" title="Como conseguir" aria-label="Como conseguir: ${esc(c.rotulo)}">?</button>
+      <span class="ch-estado ${c.definido ? 'salva' : ''}">${c.definido ? 'salva' : 'vazia'}</span>
+      ${c.definido ? `<button class="ch-remover" type="button" data-remover="${c.chave}">Remover</button>` : ''}
     </div>
     <div class="sa-ajuda hidden" id="aj-${c.chave}">
       <h4>${esc(a.titulo)}</h4>
@@ -305,11 +564,8 @@ function campoChave(c) {
       ${a.links?.length ? `<div class="links">${a.links.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a>`).join('')}</div>` : ''}
       ${a.nota ? `<div class="sa-nota">${esc(a.nota)}</div>` : ''}
     </div>
-    <div class="sa-linha">
-      <input id="in-${c.chave}" type="${c.secreto ? 'password' : 'text'}" autocomplete="off" spellcheck="false" placeholder="${c.definido ? esc(c.previa) + ' (cole outra para trocar)' : esc(c.exemplo || 'Cole aqui')}">
-      <button class="btn primary" data-salvar="${c.chave}">Salvar</button>
-      ${c.definido ? `<button class="btn ghost danger" data-remover="${c.chave}">Remover</button>` : ''}
-    </div></div>`;
+    <input id="in-${c.chave}" type="${c.secreto ? 'password' : 'text'}" autocomplete="off" spellcheck="false" placeholder="${c.definido ? esc(c.previa || '••••••') + ' · cole outra para trocar' : (c.exemplo ? 'Ex.: ' + esc(c.exemplo) : 'Cole aqui')}">
+  </div>`;
 }
 
 // ---------------- Campanhas ----------------
@@ -525,17 +781,30 @@ function criarUploader(host, { itens = [], editavel = true, max = 10, links = tr
 
 async function viewCampanhas(v) {
   await carregarCampanhas();
-  secao(v, `<div class="view-head"><div><h2>Campanhas</h2><p>Descreva o que quer anunciar e a IA monta o rascunho. Você revisa, cria pausada e só então ativa.</p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="bManual">Montar manualmente</button><button class="btn" id="bGoogle">Nova campanha no Google</button></div></div>
-    <div class="card"><h3>Nova campanha com IA (Meta)</h3>
-      <p class="muted" style="margin:4px 0 10px">Conte: o que anuncia, objetivo, quanto quer gastar por dia, cidades, público e para onde levar o clique. Usos neste mês: ${S.eu.conta.ia.usados}/${S.eu.conta.ia.limite}.</p>
-      <textarea id="briefing" rows="4" placeholder="Ex.: Clínica de estética em Recife. Quero agendamentos de limpeza de pele. R$ 40 por dia, mulheres de 25 a 55 anos em Recife e Olinda, levar para https://minhaclinica.com.br/agendar"></textarea>
-      <label style="display:block;margin-top:12px">Criativos do anúncio <span class="dica">(opcional) imagens e vídeos que vão no anúncio. 1 arquivo = anúncio simples; 2 a 10 = carrossel.</span></label>
-      <div id="upIA"></div>
-      <div style="margin-top:10px"><button class="btn primary" id="bIA">Gerar rascunho com IA</button></div></div>
-    <div class="card" id="cotaBox"></div>
-    <div class="sa-lista" id="lista"></div>
-    <div class="card" id="googleBox"></div>`);
+  const cliente = (S.eu.clientes || []).find((k) => k.id === S.eu.cliente_atual);
+  const ia = S.eu.conta.ia;
+  secao(v, `<header class="ph">
+      <div><p class="ph-olho">Campanhas${cliente ? ' · ' + esc(cliente.nome) : ''}</p><h2>Campanhas</h2><p>Descreva o que quer anunciar e a IA monta o rascunho. Você revisa, cria pausada e só então ativa.</p></div>
+      <div class="ph-acoes"><button class="btn" id="bManual">Montar manualmente</button><button class="btn" id="bGoogle">Nova campanha no Google</button></div>
+    </header>
+    <div class="cp-grade">
+      <div class="cp-principal">
+        <section class="card cp-ia" aria-labelledby="t-ia">
+          <div class="in-sec-cab"><h3 id="t-ia">Nova campanha com IA</h3><span class="ph-olho">Meta Ads</span></div>
+          <label for="briefing" class="sr-only">Briefing da campanha</label>
+          <textarea id="briefing" rows="5" placeholder="Ex.: Clínica de estética em Recife. Quero agendamentos de limpeza de pele. R$ 40 por dia, mulheres de 25 a 55 anos em Recife e Olinda, levar para https://minhaclinica.com.br/agendar"></textarea>
+          <p class="cp-dica">Conte o que anuncia, o objetivo, quanto quer gastar por dia, as cidades, o público e para onde levar o clique.</p>
+          <details class="cp-criativos"${(S.criativosIA || []).length ? ' open' : ''}><summary>Adicionar criativos <span class="muted">(opcional) · 1 arquivo = anúncio simples, 2 a 10 = carrossel</span></summary><div id="upIA"></div></details>
+          <div class="cp-ia-pe"><p class="ph-olho">A campanha nasce pausada · IA ${ia.usados}/${ia.limite} no mês</p><button class="btn primary" id="bIA">Gerar rascunho com IA <span aria-hidden="true">→</span></button></div>
+        </section>
+        <section class="card" aria-labelledby="t-suas">
+          <div class="in-sec-cab cp-lista-cab"><h3 id="t-suas">Suas campanhas</h3><div class="cp-filtros" id="filtros" role="group" aria-label="Filtrar campanhas"></div></div>
+          <div class="sa-lista" id="lista"></div>
+        </section>
+        <section class="card" id="googleBox"></section>
+      </div>
+      <aside class="cp-lado"><div class="card" id="cotaBox"></div></aside>
+    </div>`);
   pintarCota();
   $('#bManual').addEventListener('click', async () => { try { const r = await api('/api/saas/campanhas', { method: 'POST', corpo: { spec: {} } }); await carregarCampanhas(); abrirEditor(r.campanha.id); } catch (e) { falha(e); } });
   $('#bGoogle').addEventListener('click', abrirGoogle);
@@ -544,23 +813,39 @@ async function viewCampanhas(v) {
   $('#bIA').addEventListener('click', async (e) => {
     const b = e.currentTarget; b.disabled = true; b.textContent = 'Montando o rascunho...';
     try { const r = await api('/api/saas/campanhas/ia', { method: 'POST', corpo: { briefing: $('#briefing').value, midias: upIA.tokens() } }); S.criativosIA = []; await carregarEu(); await carregarCampanhas(); abrirEditor(r.campanha.id); }
-    catch (er) { falha(er); b.disabled = false; b.textContent = 'Gerar rascunho com IA'; }
+    catch (er) { falha(er); b.disabled = false; b.innerHTML = 'Gerar rascunho com IA <span aria-hidden="true">→</span>'; }
   });
   pintarLista();
   pintarGoogle();
 }
 
+const FILTROS_CAMP = [['todas', 'Todas', () => true], ['ativas', 'Ativas', (c) => c.status === 'ativada'], ['pausadas', 'Pausadas', (c) => c.status === 'criada_pausada'], ['rascunhos', 'Rascunhos', (c) => c.status === 'rascunho']];
+function miniCamp(c) {
+  const s = c.spec || {};
+  if (c.plataforma === 'google') return '<span class="cp-thumb google" aria-hidden="true">G</span>';
+  const t = (s.imagens_urls || [])[0] || s.imagem_url;
+  if (!t || (TOKEN_MIDIA.test(t) && tipoDe(t) === 'video')) return '<span class="cp-thumb" aria-hidden="true"></span>';
+  const n = (s.imagens_urls || []).length;
+  return `<span class="cp-thumb" aria-hidden="true"><img src="${esc(urlMidia(t))}" alt="" loading="lazy">${n > 1 ? `<i>${n}</i>` : ''}</span>`;
+}
 function pintarLista() {
   const l = $('#lista'); if (!l) return;
-  l.innerHTML = S.campanhas.length ? S.campanhas.map((c) => {
-    const [rot, cls] = STATUS_ROT[c.status] || [c.status, ''];
+  const f = $('#filtros');
+  const atual = FILTROS_CAMP.find(([k]) => k === S.filtroCamp) || FILTROS_CAMP[0];
+  if (f) {
+    f.innerHTML = FILTROS_CAMP.map(([k, n, ok]) => `<button type="button" class="cp-filtro" data-f="${k}" aria-pressed="${atual[0] === k}">${n} <span>${S.campanhas.filter(ok).length}</span></button>`).join('');
+    f.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => { S.filtroCamp = b.dataset.f; pintarLista(); }));
+  }
+  const vis = S.campanhas.filter(atual[2]);
+  l.innerHTML = vis.length ? vis.map((c) => {
     const s = c.spec || {}; const nome = s.nome || '(sem nome)';
     const info = c.plataforma === 'google' ? 'Google · Pesquisa' : `Meta · ${OBJ_ROT[s.objetivo] || 'objetivo a definir'}${s.orcamento_diario_brl ? ' · ' + brl(s.orcamento_diario_brl) + '/dia' : ''}`;
-    return `<div class="sa-item" data-id="${c.id}" tabindex="0" role="button"><div><b>${esc(nome)}</b><small>${esc(info)} · ${dataBr(c.created_at)}</small></div><span class="pill ${cls}">${rot}</span></div>`;
-  }).join('') : '<p class="muted">Nenhuma campanha ainda. Comece descrevendo a primeira acima.</p>';
+    return `<div class="sa-item cp-item" data-id="${c.id}" tabindex="0" role="button">${miniCamp(c)}<div class="cp-nome"><b>${esc(nome)}</b><small>${esc(info)}</small></div>${selo(c.status)}<span class="cp-data">${dataBr(c.created_at)}</span></div>`;
+  }).join('') : S.campanhas.length ? '<p class="muted cp-nada">Nenhuma campanha neste filtro.</p>'
+    : '<div class="vazio compacto"><span class="vazio-disco" aria-hidden="true"></span><p class="vazio-tit">Nenhuma campanha ainda.</p><p class="muted">Comece descrevendo a primeira acima. Ela nasce pausada.</p></div>';
   l.querySelectorAll('.sa-item').forEach((i) => {
     const abrir = () => { const c = S.campanhas.find((x) => x.id === Number(i.dataset.id)); if (c.plataforma === 'google') abrirGoogleDetalhe(c); else abrirEditor(c.id); };
-    i.addEventListener('click', abrir); i.addEventListener('keydown', (e) => { if (e.key === 'Enter') abrir(); });
+    i.addEventListener('click', abrir); i.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } });
   });
 }
 
@@ -575,7 +860,7 @@ function abrirEditor(id) {
   // imagens do anúncio: arquivos enviados ("midia:ID") e/ou links https; 1 = imagem única, 2 a 10 = carrossel
   let imgs = (s.imagens_urls || []).length ? [...s.imagens_urls] : (s.imagem_url ? [s.imagem_url] : []);
   const cont = (id, max, v) => `<span class="ed-cont" data-de="${id}" data-max="${max}">${String(v || '').length}/${max}</span>`;
-  modal(`<div class="modal-head"><h3>${esc(s.nome || 'Nova campanha')}</h3><button class="btn ghost small" data-fechar>Fechar</button></div>
+  modal(`<div class="modal-head ed-cab"><div class="ed-cab-tit"><p class="ph-olho">Meta Ads · ${esc(OBJ_ROT[s.objetivo] || 'objetivo a definir')}</p><h3>${esc(s.nome || 'Nova campanha')}</h3></div>${selo(c.status)}<button class="btn ghost small" data-fechar>Fechar</button></div>
     <div class="modal-body">
       ${c.pendencias?.length ? `<div class="sa-pend"><b>Falta confirmar:</b><ul>${c.pendencias.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></div>` : ''}
       ${c.erro ? `<div class="sa-res ruim">${esc(c.erro)}</div>` : ''}
@@ -615,11 +900,12 @@ function abrirEditor(id) {
       <div id="resConferir"></div>
       ${c.ids?.campanha_id ? `<p class="muted">Criada no Meta: campanha ${esc(c.ids.campanha_id)}. Confira também no Gerenciador de Anúncios.</p>` : ''}
     </div>
-    <div class="modal-foot"><div style="display:flex;gap:8px;flex-wrap:wrap">
-      ${editavel ? '<button class="btn" id="bSalvar">Salvar</button><button class="btn" id="bConferir">Conferir no Meta</button><button class="btn primary" id="bSubir">Criar pausada no Meta</button>' : ''}
-      ${c.status === 'criada_pausada' ? '<button class="btn primary" id="bAtivar">Ativar (começa a gastar)</button>' : ''}
-      ${c.status === 'ativada' ? '<button class="btn" id="bPausar">Pausar</button>' : ''}</div>
-      ${editavel ? '<button class="btn ghost danger" id="bExcluir">Excluir rascunho</button>' : ''}</div>`);
+    <div class="modal-foot ed-pe">
+      ${editavel ? '<button class="btn ghost danger" id="bExcluir">Excluir rascunho</button>' : '<span></span>'}
+      <div class="ed-acoes">
+      ${editavel ? '<button class="btn ghost" id="bSalvar">Salvar</button><button class="btn" id="bConferir">Conferir no Meta</button><button class="btn primary" id="bSubir">Criar pausada no Meta</button>' : ''}
+      ${c.status === 'criada_pausada' ? '<span class="ed-aviso">Pausada no Meta. Só gasta quando você ativa.</span><button class="btn primary ed-ligar" id="bAtivar"><span class="mini-switch" aria-hidden="true"><i></i></span>Ativar · começa a gastar</button>' : ''}
+      ${c.status === 'ativada' ? '<span class="ed-aviso">Ativa e gastando no Meta.</span><button class="btn ed-desligar" id="bPausar"><span class="mini-switch on" aria-hidden="true"><i></i></span>Pausar</button>' : ''}</div></div>`);
   $('.sa-modal-box').classList.add('largo');
 
   // ----- criativos: imagens e vídeos (envio, miniaturas, ordem) -----
@@ -686,8 +972,8 @@ async function pintarGoogle() {
   box.innerHTML = '<h3>Google Ads · campanhas da sua conta</h3><p class="muted">Carregando...</p>';
   try {
     const rows = await api('/api/saas/google/campanhas?periodo=LAST_7_DAYS');
-    box.innerHTML = `<h3>Google Ads · campanhas da sua conta (7 dias)</h3>` + (rows.length ? `<div class="sa-tabela"><table><thead><tr><th>Campanha</th><th>Status</th><th>Orçamento/dia</th><th>Gasto</th><th>Cliques</th><th>Conv.</th><th></th></tr></thead><tbody>${rows.map((r) => `<tr>
-      <td>${esc(r.nome)}</td><td><span class="pill ${r.status === 'ENABLED' ? 'ok' : ''}">${r.status === 'ENABLED' ? 'Ativa' : r.status === 'PAUSED' ? 'Pausada' : esc(r.status)}</span></td>
+    box.innerHTML = `<div class="in-sec-cab"><h3>Google Ads · campanhas da sua conta</h3><span class="ph-olho">Últimos 7 dias</span></div>` + (rows.length ? `<div class="sa-tabela"><table><thead><tr><th>Campanha</th><th>Status</th><th>Orçamento/dia</th><th>Gasto</th><th>Cliques</th><th>Conv.</th><th></th></tr></thead><tbody>${rows.map((r) => `<tr>
+      <td>${esc(r.nome)}</td><td>${selo(r.status === 'ENABLED' ? 'ativada' : r.status === 'PAUSED' ? 'criada_pausada' : r.status)}</td>
       <td>${brl(r.orcamento_dia_brl)}</td><td>${brl(r.gasto_brl)}</td><td>${r.cliques}</td><td>${r.conversoes}</td>
       <td style="white-space:nowrap">${r.status === 'ENABLED' ? `<button class="btn small" data-g="PAUSED" data-id="${esc(r.id)}">Pausar</button>` : `<button class="btn small" data-g="ENABLED" data-id="${esc(r.id)}">Ativar</button>`}
         <button class="btn small ghost" data-orc="${esc(r.id)}" data-atual="${r.orcamento_dia_brl}">Orçamento</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Nenhuma campanha encontrada nesta conta.</p>');
@@ -770,17 +1056,19 @@ async function viewAssinatura(v) {
   const gratis = c.plano === 'gratis'; const podeTrocar = !pagaCartao && sit.codigo !== 'cortesia' && sit.codigo !== 'bloqueada';
   const planos = S.eu.planos || []; const precoAtual = (planos.find((x) => x.id === c.plano)?.preco || 0) + (c.bi ? S.eu.bi_preco || 0 : 0);
   let pixPend = []; try { pixPend = (await api('/api/saas/pix/pedidos')).pedidos.filter((x) => x.status === 'informado'); } catch { /* sem a lista, só não mostra o aviso */ }
-  secao(v, `<div class="view-head"><div><h2>Assinatura</h2><p>${esc(sit.texto)}</p></div></div>
-    <div class="card"><h3>Mensalidade</h3>
-      <p style="font-size:24px;margin:8px 0">${c.plano === 'gratis' ? 'Grátis<small class="muted" style="font-size:14px"> · R$ 0 por mês, sempre ativo</small>' : (esc(S.eu.preco || '') || `${brl(precoAtual)}<small class="muted" style="font-size:14px"> / mês · plano ${esc(c.plano_nome)}${c.bi ? ' + BI' : ''}</small>`)}</p>
-      ${sit.codigo === 'trial' ? `<p class="muted">Seu período de teste vai até ${dataBr(c.trial_ate)}.</p>` : ''}
+  const seloSit = sit.codigo === 'trial' ? `<span class="selo" data-s="parcial">Teste · ${sit.dias_trial} dia${sit.dias_trial > 1 ? 's' : ''}</span>`
+    : sit.ativa ? `<span class="selo" data-s="ok">${esc(sit.codigo === 'cortesia' ? 'Cortesia' : 'Ativa')}</span>` : `<span class="selo" data-s="erro">${esc(sit.codigo === 'bloqueada' ? 'Bloqueada' : 'Sem assinatura')}</span>`;
+  secao(v, `<header class="ph"><div><p class="ph-olho">Assinatura</p><h2>Assinatura</h2><p>${esc(sit.texto)}</p></div></header>
+    <div class="card as-plano"><div class="as-plano-topo"><div><p class="ph-olho">Seu plano</p><h3 class="as-nome">${esc(c.plano_nome || 'Grátis')}${c.bi ? ' <span class="as-mais">+ BI</span>' : ''}</h3></div>${seloSit}</div>
+      <p class="as-preco">${c.plano === 'gratis' ? 'R$ 0<small> / mês · sempre ativo</small>' : (esc(S.eu.preco || '') || `${brl(precoAtual)}<small> / mês</small>`)}</p>
+      ${sit.codigo === 'trial' ? `<p class="as-trial">Seu período de teste vai até <b>${dataBr(c.trial_ate)}</b>. Assine antes para não perder o acesso às campanhas.</p>` : ''}
       ${c.periodo_fim && c.tem_assinatura ? `<p class="muted">Período atual até ${dataBr(c.periodo_fim)}.</p>` : ''}
-      <p class="muted">No cartão, os dados são digitados na página segura do Stripe e este sistema não os guarda. No Pix, você paga por QR Code e a liberação é conferida manualmente.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <div class="as-acoes">
         ${S.eu.cobranca && !gratis && !(c.status === 'ativa' && c.tem_assinatura) && sit.codigo !== 'cortesia' && sit.codigo !== 'bloqueada' ? '<button class="btn primary" id="bAssinar2">Assinar e cadastrar cartão</button>' : ''}
-        ${!pagaCartao && !gratis && sit.codigo !== 'cortesia' && sit.codigo !== 'bloqueada' ? '<button class="btn primary" id="bPix">Pagar com Pix</button>' : ''}
+        ${!pagaCartao && !gratis && sit.codigo !== 'cortesia' && sit.codigo !== 'bloqueada' ? `<button class="btn${S.eu.cobranca ? '' : ' primary'}" id="bPix">Pagar com Pix</button>` : ''}
         ${S.eu.cobranca && c.tem_assinatura ? '<button class="btn" id="bPortal">Gerenciar pagamento (cartão, faturas, cancelar)</button>' : ''}
         ${gratis ? '<span class="muted">Você está no plano Grátis. Para ter mais campanhas por mês, escolha um plano abaixo.</span>' : (!S.eu.cobranca ? '<span class="muted">Cartão ainda não disponível. Use o Pix.</span>' : '')}</div>
+      <p class="as-nota">No cartão, os dados são digitados na página segura do Stripe e este sistema não os guarda. No Pix, você paga por QR Code e a liberação é conferida manualmente.</p>
       ${pixPend.length ? `<div class="sa-pend" style="margin-top:12px">Pagamento por Pix em conferência: ${pixPend.map((x) => `${x.tipo === 'mensalidade' ? 'mensalidade' : `${x.qtd} campanha${x.qtd > 1 ? 's' : ''} avulsa${x.qtd > 1 ? 's' : ''}`} (${brl(x.valor)})`).join(' · ')}. Assim que for conferido no banco, é liberado.</div>` : ''}</div>
     <div class="card"><h3>Planos</h3>
       <p class="muted" style="margin:4px 0 12px">Assinatura mensal, sem fidelidade. O plano muda conforme o número de clientes que você atende. Para trocar de plano, fale com o suporte.</p>
@@ -793,10 +1081,10 @@ async function viewAssinatura(v) {
       <div class="plano-extras">
         <div><b>Pacote BI + relatórios</b> <span class="muted">+ ${brl(S.eu.bi_preco || 0)}/mês</span><br><span class="muted">Dashboard com os KPIs das campanhas do Meta e do Google e download em planilha. Pode ser incluído em qualquer plano${c.bi ? (c.bi_ate ? ` (ativo até ${dataBr(c.bi_ate)})` : ' (já incluído no seu)') : ''}.</span>${!c.bi || c.bi_ate ? `<br><button class="btn small" id="bBiPix" style="margin-top:6px">${c.bi ? 'Renovar' : 'Assinar'} por Pix</button>` : ''}</div>
         <div><b>Campanha avulsa</b> <span class="muted">${brl(S.eu.preco_avulsa || 0)} cada</span><br><span class="muted">Para criar além do limite do mês. Não vence e pode ser paga no cartão ou no Pix.</span></div></div></div>
-    <div class="card"><h3>Seus dados</h3>
+    <div class="card"><h3>Sua conta</h3>
       <div class="sa-linha" style="margin-top:8px"><input id="empresa" value="${esc(c.empresa || '')}" placeholder="Empresa ou marca"><button class="btn" id="bEmpresa">Salvar</button></div>
       <p class="muted" style="margin-top:12px">E-mail: ${esc(c.email)}</p></div>
-    <div class="card"><h3>Excluir minha conta</h3><p class="muted">Apaga a sua conta, as campanhas guardadas aqui e todas as chaves de API. As campanhas que já existem no Meta e no Google não são apagadas por lá.</p>
+    <div class="card as-perigo"><h3>Excluir minha conta</h3><p class="muted">Apaga a sua conta, as campanhas guardadas aqui e todas as chaves de API. As campanhas que já existem no Meta e no Google não são apagadas por lá.</p>
       <div class="sa-linha" style="margin-top:8px"><input id="senhaExc" type="password" placeholder="Digite a sua senha para confirmar" autocomplete="current-password"><button class="btn danger" id="bExcluirConta">Excluir conta</button></div></div>`);
   const b = $('#bAssinar2'); if (b) b.addEventListener('click', assinar);
   const bb = $('#bBiPix'); if (bb) bb.addEventListener('click', () => abrirPix('bi'));
