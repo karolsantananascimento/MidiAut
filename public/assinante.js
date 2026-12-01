@@ -213,7 +213,7 @@ async function viewInicio(v) {
           <p class="muted">${ativas} ativa${ativas === 1 ? '' : 's'} agora${k.extras ? ` · ${k.extras} avulsa${k.extras > 1 ? 's' : ''} disponíve${k.extras > 1 ? 'is' : 'l'}` : ''}. O limite volta no início de cada mês.</p></section>
         ${conectado ? '' : '<div class="card" id="suporteBox"><h3>Ajuda para integrar</h3><p class="muted">Carregando…</p></div>'}
         ${S.campanhas.length ? '' : `<div class="card sa-video"><h3>Veja a MidIAut em ação</h3>
-          <video controls playsinline preload="metadata" poster="/video/demo-midiaut-poster.jpg" aria-label="Vídeo demonstrativo da MidIAut"><source src="/video/demo-midiaut.mp4" type="video/mp4">Seu navegador não toca este vídeo.</video>
+          <video controls playsinline preload="metadata" poster="/video/demo-midiaut-poster.jpg?v=2" aria-label="Vídeo demonstrativo da MidIAut"><source src="/video/demo-midiaut.mp4?v=2" type="video/mp4">Seu navegador não toca este vídeo.</video>
           <p class="muted">Cerca de 1 minuto: do pedido à campanha pronta para revisar. Os dados do vídeo são ilustrativos.</p></div>`}
       </aside>
     </div>`);
