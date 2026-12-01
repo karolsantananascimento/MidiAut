@@ -698,7 +698,7 @@ async function artigosVendas() {
     // layout do redesign: o artigo mais recente em destaque e os demais em lista (mesma consulta, mesmos links)
     const cartao = (p) => `<a class="artigo-cartao" href="/blog/${escHtml(p.slug)}"><h3>${escHtml(p.titulo)}</h3><p>${escHtml(p.resumo)}</p></a>`;
     const [destaque, ...demais] = rows;
-    const html = rows.length ? `<section class="secao bl" id="artigos" aria-labelledby="t-artigos"><div class="hx-in"><header class="bl-cab g12" data-revela><p class="rot rotulo-secao">10 / Blog</p><h2 id="t-artigos" class="h2">Guias de tráfego pago com IA.</h2><a class="botao vazado" href="/blog">Ver todos os artigos</a></header>`
+    const html = rows.length ? `<section class="secao bl" id="artigos" aria-labelledby="t-artigos"><div class="hx-in"><header class="bl-cab g12" data-revela><p class="rot rotulo-secao">09 / Blog</p><h2 id="t-artigos" class="h2">Guias de tráfego pago com IA.</h2><a class="botao vazado" href="/blog">Ver todos os artigos</a></header>`
       + `<div class="bl-grade g12"><a class="artigo-cartao bl-destaque" href="/blog/${escHtml(destaque.slug)}"><span class="rot">Guia em destaque</span><h3>${escHtml(destaque.titulo)}</h3><p>${escHtml(destaque.resumo)}</p><span class="bl-ler">Ler o guia →</span></a>`
       + `${demais.length ? `<ul class="bl-lista">${demais.map((p) => `<li>${cartao(p)}</li>`).join('')}</ul>` : ''}</div></div></section>` : '';
     artigosCache = { em: Date.now(), html };

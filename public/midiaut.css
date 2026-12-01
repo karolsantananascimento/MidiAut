@@ -798,3 +798,6 @@ span.switch { display: block; cursor: default; }
 .hx-b .demo-barra, .hx-b .demo-corpo, .hx-b .demo-rodape { padding-right: 20px; }
 @media (max-width: 560px) { .lp .topo .botao .seta { display: none; } .lp .topo .botao { padding: 10px 14px; } }
 @media (max-width: 380px) { .lp .topo { gap: 8px; } .lp .topo .botao { padding: 8px 10px; font-size: 13px; } .lp .topo .marca { gap: 8px; } }
+
+/* seção escondida (ex.: depoimentos até chegarem os reais) não reaparece por causa de um display do layout */
+body.lp section[hidden] { display: none !important; }
