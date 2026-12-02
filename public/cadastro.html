@@ -10,7 +10,8 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#17191D">
   <link rel="preload" href="/fonts/Manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/midiaut.css">
+  <link rel="preload" href="/fonts/Archivo-wdth.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/acesso.css">
   <link rel="icon" href="/brand/midiaut/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/brand/midiaut/apple-touch-icon.png">
@@ -18,7 +19,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="MidIAut">
 </head>
-<body>
+<body class="acesso">
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PZX4VV6R" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
@@ -27,41 +28,53 @@
     <linearGradient id="gLima" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C8FF6B"/><stop offset="1" stop-color="#B6FF45"/></linearGradient>
     <symbol id="sim" viewBox="0 0 92 80"><g transform="matrix(1 0 -0.2867 1 24 0)"><rect x="2" y="46" width="16" height="30" rx="8" fill="url(#gCinza)"/><rect x="26" y="26" width="16" height="50" rx="8" fill="url(#gCinza)"/><rect x="50" y="38" width="16" height="38" rx="8" fill="url(#gLima)"/></g><circle cx="78" cy="14" r="9.5" fill="url(#gLima)"/></symbol>
   </defs></svg>
-  <header class="topo">
+  <header class="ac-topo">
     <a class="marca" href="/" aria-label="MidIAut, voltar ao site"><svg class="simbolo" aria-hidden="true"><use href="#sim"/></svg><span class="wm">Mid<i>IA</i>ut</span></a>
-    <nav class="topo-links"><a class="voltar" href="/">← Voltar ao site</a><a class="admin-link" href="/entrar?modo=entrar&area=equipe">Entrar como administrador</a></nav>
+    <nav class="ac-links" aria-label="Atalhos"><a class="voltar" href="/"><span aria-hidden="true">←</span> Voltar ao site</a></nav>
   </header>
-  <main>
-  <div class="pg" id="inicio">
-    <section class="intro" aria-labelledby="titulo">
-      <p class="etiqueta">Gestor de tráfego com IA</p>
-      <h1 id="titulo" class="titulo">Tráfego em <em>piloto automático.</em></h1>
+  <main class="ac">
+    <section class="ac-intro" aria-labelledby="titulo">
+      <p class="rotulo">Gestão de tráfego pago com IA</p>
+      <h1 id="titulo" class="titulo">A IA prepara.<br><span>Você liga.</span></h1>
       <p class="lead">Crie a sua conta para montar campanhas no Meta e no Google com a ajuda da IA. Você confere tudo e só ativa quando quiser.</p>
       <div class="selos">
         <span id="preco" class="selo hidden"></span>
         <span id="teste" class="selo claro hidden"></span>
       </div>
+
+      <figure class="ac-demo" aria-hidden="true">
+        <div class="ac-demo-cab"><span class="ac-olho">Rascunho pronto · Meta Ads</span><span class="ac-st">Pausada</span></div>
+        <p class="ac-demo-tit">Avaliação gratuita · Leads</p>
+        <dl class="ac-demo-dl"><div><dt>Orçamento</dt><dd>R$ 40/dia</dd></div><div><dt>Público</dt><dd>25 a 55 anos · Recife</dd></div></dl>
+        <div class="ac-demo-pe"><span class="ac-demo-lig">Ligar campanha</span><span class="ac-int"><i></i></span></div>
+        <figcaption>Ilustração com dados de exemplo</figcaption>
+      </figure>
+
       <ul class="garantias">
-        <li>Suas chaves de API ficam criptografadas, com passo a passo para gerar cada uma.</li>
-        <li>Nada é ativado sem a sua confirmação, e há teto de orçamento por campanha.</li>
-        <li>Você usa as suas próprias contas de anúncios. Nada é excluído nas plataformas.</li>
+        <li><b>Chaves protegidas.</b> Suas chaves de API ficam criptografadas, com passo a passo para gerar cada uma.</li>
+        <li><b>Nada liga sozinho.</b> Nada é ativado sem a sua confirmação, e há teto de orçamento por campanha.</li>
+        <li><b>Suas contas.</b> Você usa as suas próprias contas de anúncios. Nada é excluído nas plataformas.</li>
       </ul>
     </section>
 
-    <section class="painel" id="cadastro" aria-label="Criar conta ou entrar">
-            <div class="abas" role="tablist">
+    <section class="ac-painel" id="cadastro" aria-label="Criar conta ou entrar">
+      <div class="abas" role="tablist" aria-label="Criar conta ou entrar">
         <button type="button" role="tab" id="abaCriar" aria-controls="fCadastro" aria-selected="true">Criar conta</button>
         <button type="button" role="tab" id="abaEntrar" aria-controls="fLogin" aria-selected="false">Entrar</button>
       </div>
 
       <form id="fCadastro" role="tabpanel" aria-labelledby="abaCriar" novalidate>
-        <h2  id="tCadastro">Assine agora.</h2>
+        <h2 id="tCadastro">Assine agora.</h2>
         <p class="dica" id="pCadastro">Crie a conta e siga para o pagamento seguro. O cartão é digitado no Stripe.</p>
-        <div class="campo"><label for="cNome">Nome</label><input id="cNome" name="nome" required maxlength="60" autocomplete="given-name"></div>
-        <div class="campo"><label for="cSobrenome">Sobrenome</label><input id="cSobrenome" name="sobrenome" required maxlength="60" autocomplete="family-name"></div>
-        <div class="campo"><label for="cEmpresa">Nome da marca <small>(opcional)</small></label><input id="cEmpresa" name="empresa" maxlength="120" autocomplete="organization"></div>
-        <div class="campo"><label for="cEmail">E-mail</label><input id="cEmail" name="email" type="email" required maxlength="200" autocomplete="username" inputmode="email"></div>
-        <div class="campo"><label for="cCpf">CPF</label><input id="cCpf" name="cpf" required maxlength="14" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00"></div>
+        <div class="dupla">
+          <div class="campo"><label for="cNome">Nome</label><input id="cNome" name="nome" required maxlength="60" autocomplete="given-name"></div>
+          <div class="campo"><label for="cSobrenome">Sobrenome</label><input id="cSobrenome" name="sobrenome" required maxlength="60" autocomplete="family-name"></div>
+        </div>
+        <div class="campo"><label for="cEmail">E-mail</label><input id="cEmail" name="email" type="email" required maxlength="200" autocomplete="username" inputmode="email" placeholder="voce@empresa.com.br"></div>
+        <div class="dupla">
+          <div class="campo"><label for="cCpf">CPF</label><input id="cCpf" name="cpf" required maxlength="14" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00"></div>
+          <div class="campo"><label for="cEmpresa">Nome da marca <small>opcional</small></label><input id="cEmpresa" name="empresa" maxlength="120" autocomplete="organization"></div>
+        </div>
         <div class="campo">
           <label for="cSenha">Senha</label>
           <div class="senha">
@@ -74,13 +87,14 @@
           <input type="checkbox" id="cAceite" required>
           <span>Li e aceito os <a id="termos" href="#" target="_blank" rel="noopener">termos de uso</a>. Autorizo o sistema a guardar, de forma criptografada, as chaves das minhas contas de anúncios para criar e acompanhar campanhas em meu nome.</span>
         </label>
-        <button class="botao" type="submit" id="bCadastro"><span>Criar conta e assinar</span></button>
+        <button class="botao" type="submit" id="bCadastro"><span>Criar conta e assinar</span><svg class="seta" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <p class="erro" id="cErro" role="alert" aria-live="assertive"></p>
         <p class="troca">Já tem conta? <button type="button" class="link" data-ir="entrar">Entrar</button></p>
       </form>
 
       <form id="fLogin" role="tabpanel" aria-labelledby="abaEntrar" class="hidden" novalidate>
         <h2 id="tLogin">Bem-vindo de volta.</h2>
+        <p class="dica">Entre para ver as suas campanhas e os resultados.</p>
         <div class="campo"><label for="lEmail">E-mail</label><input id="lEmail" name="email" type="email" required autocomplete="username" inputmode="email"></div>
         <div class="campo">
           <label for="lSenha">Senha</label>
@@ -89,15 +103,15 @@
             <button type="button" class="olho" data-alvo="lSenha" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button>
           </div>
         </div>
-        <button class="botao" type="submit"><span>Entrar</span></button>
+        <button class="botao" type="submit"><span>Entrar</span><svg class="seta" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <p class="erro" id="lErro" role="alert" aria-live="assertive"></p>
         <p class="dica">Esqueceu a senha? Peça ao suporte um link para criar uma nova.</p>
         <p class="troca">Ainda não tem conta? <button type="button" class="link" data-ir="criar">Criar conta</button></p>
       </form>
+      <p class="ac-admin"><a class="admin-link" href="/entrar?modo=entrar&amp;area=equipe">Entrar como administrador</a></p>
     </section>
-  </div>
   </main>
-  <footer class="rodape">MidIAut · Tráfego em piloto automático.</footer>
+  <footer class="ac-rodape"><span>MidIAut · A IA prepara. Você liga.</span><a href="https://odisco.com.br" target="_blank" rel="noopener">by DISCO</a></footer>
   <script src="/origem.js"></script>
   <script src="/cadastro.js"></script>
 <script src="/pwa.js" defer></script>

@@ -34,7 +34,7 @@
 <link rel="preload" href="/fonts/Manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/midiaut.css">
 </head>
-<body>
+<body class="lp">
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PZX4VV6R" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
@@ -55,89 +55,353 @@
 
 <header class="topo">
   <a class="marca" href="/" aria-label="MidIAut, página inicial"><svg class="simbolo" aria-hidden="true"><use href="#sim"/></svg><span class="wm">Mid<i>IA</i>ut</span></a>
-  <nav class="menu" aria-label="Principal"><a href="#funcionalidades">Funcionalidades</a><a href="#como-funciona">Como funciona</a><a href="#planos">Planos</a><a href="#duvidas">Perguntas frequentes</a><a href="/blog">Blog</a></nav>
-  <div class="topo-acoes"><a class="entrar" href="/entrar">Entrar no sistema</a><a class="botao" href="/cadastro?plano=testar">Teste grátis</a></div>
+  <div class="topo-centro">
+    <nav class="menu" aria-label="Principal"><a href="#funcionalidades">Funcionalidades</a><a href="#como-funciona">Como funciona</a><a href="#planos">Planos</a><a href="#duvidas">Perguntas frequentes</a><a href="/blog">Blog</a></nav>
+    <a class="botao" href="/cadastro?plano=testar">Teste grátis <span class="seta" aria-hidden="true">→</span></a>
+  </div>
+  <a class="entrar" href="/entrar" aria-label="Entrar no sistema"><svg class="ic-login" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l4-4-4-4M14 12H4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Entrar no sistema</span></a>
 </header>
 
 <main id="topo">
-  <section class="heroi" aria-labelledby="t-heroi">
-    <div>
-      <p class="etiqueta">Agente de tráfego pago com IA</p>
-      <h1 id="t-heroi" class="titulo">Gestão de tráfego pago com IA: <em>crie campanhas em minutos.</em></h1>
-      <p class="lead">Transforme suas ideias em campanhas para Google Ads, Facebook e Instagram com inteligência artificial. A MidIAut é uma plataforma de automação de tráfego pago que ajuda você a estruturar anúncios, definir públicos e configurar orçamentos sem começar do zero.</p>
-      <p class="lead" style="margin-top:-12px"><b style="color:#fff">A inteligência artificial prepara. Você revisa e decide quando ativar.</b></p>
-      <div class="ctas">
-        <a class="botao" href="/cadastro?plano=testar">Testar grátis por 7 dias</a>
-        <a class="botao vazado" href="#funcionalidades">Conhecer funcionalidades</a>
-        </div>
-      <p class="testar">Sem cartão de crédito para testar. Suas campanhas permanecem sob seu controle. Já tem conta? <a class="link" href="/entrar">Entrar no sistema</a></p>
-      <div class="selos"><span class="selo">Google Ads</span><span class="selo">Meta Ads</span><span id="teste" class="selo claro hidden"></span></div>
+  <section class="hx hx-b" aria-labelledby="t-heroi">
+  <div class="hx-in g12">
+    <div class="hx-texto">
+      <h1 id="t-heroi">Gestão de tráfego pago com IA.</h1>
+      <p class="hx-lead">Crie campanhas em minutos. Descreva o que quer anunciar. A IA monta a campanha para Google Ads, Facebook e Instagram, com público, orçamento e textos. <strong>Ela nasce pausada e só roda quando você liga.</strong></p>
+  <div class="hx-ctas">
+    <a class="botao" href="/cadastro?plano=testar">Testar grátis por 7 dias <span class="seta" aria-hidden="true">→</span></a>
+    <a class="botao vazado" href="#funcionalidades">Conhecer funcionalidades</a>
+  </div>
+  <p class="hx-mini">Sem cartão para testar. Prefere começar devagar? O <a href="/cadastro?plano=gratis">plano Grátis</a> tem 1 campanha por mês, sem prazo. Já tem conta? <a href="/entrar">Entrar no sistema</a>
+  <span id="teste" class="rot hidden"></span></p>
     </div>
-    <div>
-      <div class="mock" role="img" aria-label="Ilustração da interface da MidIAut com um pedido de campanha, indicadores e gráfico, com dados de exemplo">
-        <div class="mock-lado" aria-hidden="true">
-          <div class="marca"><svg class="simbolo"><use href="#sim"/></svg><span class="wm">Mid<i>IA</i>ut</span></div>
-          <span class="on">Campanhas</span><span>Desempenho</span><span>Chaves</span><span>Clientes</span>
+    <div class="hx-demo">
+<div class="demo" data-demo role="group" aria-label="Demonstração da MidIAut, ilustração com dados de exemplo">
+  <div class="demo-barra"><span class="rot">Campanhas / <b>Nova campanha</b></span><span class="chip" data-chip>Rascunho</span></div>
+  <div class="demo-corpo"><div class="demo-grid">
+    <div class="brief"><span class="rot">Briefing</span><p>
+  <span class="sr-only">Campanha de captação de leads para clínica odontológica, R$ 60 por dia, público local.</span>
+  <span class="fantasma" aria-hidden="true">Campanha de captação de leads para clínica odontológica, R$ 60 por dia, público local.</span>
+  <span aria-hidden="true"><span data-typed data-text="Campanha de captação de leads para clínica odontológica, R$ 60 por dia, público local."></span><span class="cursor"></span></span></p></div>
+    <dl class="campos"><div data-campo><dt class="rot">Plataformas</dt><dd>Meta Ads + Google Ads</dd></div><div data-campo><dt class="rot">Objetivo</dt><dd>Leads</dd></div><div data-campo><dt class="rot">Público</dt><dd>25 a 55 anos, até 8 km da clínica</dd></div><div data-campo><dt class="rot">Orçamento</dt><dd>R$ 60 por dia</dd></div><div data-campo class="largo"><dt class="rot">Anúncios</dt><dd>3 textos e 12 palavras-chave</dd></div></dl>
+    <div class="acao">
+      <div><span class="rot">Status da campanha</span><b data-estado>Pausada</b></div>
+      <button type="button" class="switch" role="switch" aria-checked="false" aria-label="Ativar campanha" data-switch><span class="knob"></span></button>
+    </div>
+    <div class="col-b">
+      <div class="metricas"><div><span class="rot">Investimento</span><b data-metric data-to="420" data-fmt="brl">R$ 420</b></div><div><span class="rot">Cliques</span><b data-metric data-to="1186" data-fmt="int">1.186</b></div><div><span class="rot">Impressões</span><b data-metric data-to="38400" data-fmt="mil">38,4 mil</b></div><div><span class="rot">Conversões</span><b data-metric data-to="52" data-fmt="int" class="destaque">52</b></div></div>
+      <div class="grafico"><span class="rot">Cliques por dia, primeiros 7 dias</span><svg viewBox="0 0 300 80" aria-hidden="true"><path data-chart pathLength="1" d="M2 64 L50 56 L100 59 L150 40 L200 43 L250 24 L298 14" fill="none" stroke="#B6FF45" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1" stroke-dashoffset="1"/></svg></div>
+    </div>
+  </div></div>
+  <div class="demo-rodape"><span>Ilustração com dados de exemplo.</span><button type="button" data-replay>Ver de novo ↻</button></div>
+</div></div>
+  </div>
+</section>
+<section class="faixa" aria-label="Plataformas">
+  <div class="hx-in"><p class="rot">Publica nas suas contas de</p><ul><li>Google Ads</li><li>Meta Ads</li><li>Facebook</li><li>Instagram</li></ul></div>
+</section>
+
+  <section class="secao cf" id="como-funciona" aria-labelledby="t-como" data-cf>
+    <div class="hx-in">
+      <header class="cf-cab g12" data-revela>
+        <p class="rot rotulo-secao">02 / Como funciona</p>
+        <h2 id="t-como" class="h2">Como criar anúncios com inteligência artificial na MidIAut?</h2>
+        <div class="cf-intro">
+          <p class="corpo">Transforme suas ideias em campanhas para Google Ads, Facebook e Instagram com inteligência artificial. A MidIAut é uma plataforma de automação de tráfego pago que ajuda você a estruturar anúncios, definir públicos e configurar orçamentos sem começar do zero.</p>
+          <p class="corpo forte">Da ideia à configuração da campanha em quatro passos.</p>
         </div>
-        <div class="mock-corpo" aria-hidden="true">
-          <div class="mock-prompt"><small>Pedido</small><p>Campanha de captação de leads para clínica odontológica, R$ 60 por dia, público local.</p><span class="ok">Rascunho pronto para revisar</span></div>
-          <div class="mock-kpis">
-            <div><small>Investimento</small><b>R$ 1.240</b><em>7 dias</em></div>
-            <div><small>Cliques</small><b>3.482</b><em>7 dias</em></div>
-            <div><small>Impressões</small><b>96,1 mil</b><em>7 dias</em></div>
-            <div><small>Conversões</small><b>148</b><em>7 dias</em></div>
+      </header>
+      <div class="cf-corpo g12">
+        <ol class="cf-passos">
+          <li data-passo>
+            <span class="cf-num" aria-hidden="true">01</span>
+            <h3>Crie sua conta</h3>
+            <p>Cadastre-se e comece o teste gratuito de sete dias, sem informar cartão de crédito.</p>
+            <figure class="cf-ui" role="img" aria-label="Ilustração da tela de cadastro, com dados de exemplo">
+              <div class="ui-cab"><span class="rot">Cadastro</span><span class="chip">Teste grátis · 7 dias</span></div>
+              <div class="ui-linhas">
+                <div><span class="rot">E-mail</span><b>voce@suaempresa.com.br</b></div>
+                <div><span class="rot">Plano</span><b>Solo, teste de 7 dias</b></div>
+                <div><span class="rot">Cartão de crédito</span><b class="sim"><svg class="ok" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 10.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> Não precisa</b></div>
+              </div>
+              <span class="ui-botao">Criar conta →</span>
+            </figure>
+          </li>
+          <li data-passo>
+            <span class="cf-num" aria-hidden="true">02</span>
+            <h3>Conecte suas contas de anúncios</h3>
+            <p>Configure as credenciais de API do Meta Ads e do Google Ads seguindo as instruções dentro da plataforma.</p>
+            <figure class="cf-ui" role="img" aria-label="Ilustração das contas de anúncios conectadas, com dados de exemplo">
+              <div class="ui-cab"><span class="rot">Chaves de API</span><span class="chip">2 de 2</span></div>
+              <div class="ui-linhas">
+                <div class="conta"><span><b>Meta Ads</b><small>Facebook e Instagram</small></span><span class="chip" data-tom="ok">Conectada</span></div>
+                <div class="conta"><span><b>Google Ads</b><small>Pesquisa</small></span><span class="chip" data-tom="ok">Conectada</span></div>
+                <div><span class="rot">Token de acesso</span><b class="mono">EAAG••••••••••••3kQ</b></div>
+              </div>
+              <p class="ui-nota">Chaves criptografadas, nunca exibidas por inteiro.</p>
+            </figure>
+          </li>
+          <li data-passo>
+            <span class="cf-num" aria-hidden="true">03</span>
+            <h3>Descreva o que deseja anunciar</h3>
+            <p>Informe negócio, objetivo, público e orçamento. A IA transforma o briefing em um rascunho técnico que você pode revisar e editar.</p>
+            <figure class="cf-ui" role="img" aria-label="Ilustração de um briefing virando rascunho de campanha, com dados de exemplo">
+              <div class="ui-cab"><span class="rot">Nova campanha</span><span class="chip" data-tom="pronto">Rascunho com IA</span></div>
+              <div class="brief"><span class="rot">Briefing</span><p>Campanha de captação de leads para clínica odontológica, R$ 60 por dia, público local.</p></div>
+              <dl class="ui-tags">
+                <div><dt class="rot">Negócio</dt><dd>Clínica odontológica</dd></div>
+                <div><dt class="rot">Objetivo</dt><dd>Leads</dd></div>
+                <div><dt class="rot">Público</dt><dd>Local, até 8 km</dd></div>
+                <div><dt class="rot">Orçamento</dt><dd>R$ 60 por dia</dd></div>
+              </dl>
+              <span class="ui-botao">Gerar rascunho com IA →</span>
+            </figure>
+          </li>
+          <li data-passo>
+            <span class="cf-num" aria-hidden="true">04</span>
+            <h3>Revise, crie e ative quando quiser</h3>
+            <p>Confira os detalhes antes da criação. Os anúncios são criados pausados, e você decide quando ativá-los.</p>
+            <figure class="cf-ui" role="img" aria-label="Ilustração da conferência da campanha, criada pausada, com dados de exemplo">
+              <div class="ui-cab"><span class="rot">Conferência</span><span class="chip">4 de 4 ok</span></div>
+              <ul class="ui-check">
+                <li><svg class="ok" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 10.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> Objetivo e orçamento</li>
+                <li><svg class="ok" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 10.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> Público e localização</li>
+                <li><svg class="ok" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 10.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> Textos e palavras-chave</li>
+                <li><svg class="ok" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 10.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> Imagens e vídeos</li>
+              </ul>
+              <div class="acao"><div><span class="rot">Campanha criada</span><b>Pausada</b></div><span class="switch" aria-hidden="true"><span class="knob"></span></span></div>
+              <p class="ui-nota">Só gasta quando você ativa.</p>
+            </figure>
+          </li>
+        </ol>
+        <div class="cf-painel" aria-hidden="true" data-cf-painel>
+          <div class="cf-painel-cab"><span class="rot">Etapa <b data-cf-n>01</b> de 04</span><span class="cf-prog"><i></i><i></i><i></i><i></i></span></div>
+          <div class="cf-palco" data-cf-palco></div>
+          <div class="demo-rodape"><span>Ilustração com dados de exemplo.</span></div>
+        </div>
+      </div>
+      <p class="cf-cta"><a class="botao" href="/cadastro?plano=testar">Criar minha primeira campanha com IA <span class="seta" aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <section class="secao vd" id="video" aria-labelledby="t-video">
+    <div class="hx-in">
+      <header class="vd-cab g12" data-revela>
+        <p class="rot rotulo-secao">03 / Veja em ação</p>
+        <h2 id="t-video" class="h2">Veja como a MidIAut transforma um briefing em uma campanha.</h2>
+        <p class="corpo">Você informa o que deseja anunciar. A inteligência artificial organiza a campanha e apresenta as configurações para revisão.</p>
+      </header>
+      <div class="vd-corpo g12">
+        <div class="video-caixa">
+          <video id="demo" controls playsinline preload="metadata" poster="/video/demo-midiaut-poster.jpg?v=2" aria-describedby="demo-nota">
+            <source src="/video/demo-midiaut.mp4?v=2" type="video/mp4">
+            <track kind="captions" srclang="pt-BR" label="Português" src="/video/demo-midiaut.pt-BR.vtt?v=2">
+            Seu navegador não reproduz este vídeo. <a href="/video/demo-midiaut.mp4?v=2">Baixar o vídeo</a>.
+          </video>
+        </div>
+        <div class="vd-lado">
+          <p class="rot">Capítulos</p>
+          <ol class="capitulos" aria-label="Capítulos do vídeo">
+          <li><button type="button" data-t="10"><span class="cap-n">01</span><span class="cap-t">Chaves de API</span><span class="cap-tempo">0:10</span></button></li>
+          <li><button type="button" data-t="21"><span class="cap-n">02</span><span class="cap-t">Briefing</span><span class="cap-tempo">0:21</span></button></li>
+          <li><button type="button" data-t="33"><span class="cap-n">03</span><span class="cap-t">Rascunho da IA</span><span class="cap-tempo">0:33</span></button></li>
+          <li><button type="button" data-t="44"><span class="cap-n">04</span><span class="cap-t">Conferir</span><span class="cap-tempo">0:44</span></button></li>
+          <li><button type="button" data-t="51"><span class="cap-n">05</span><span class="cap-t">Criar pausada e ativar</span><span class="cap-tempo">0:51</span></button></li>
+          <li><button type="button" data-t="62"><span class="cap-n">06</span><span class="cap-t">Desempenho</span><span class="cap-tempo">1:02</span></button></li>
+          <li><button type="button" data-t="74"><span class="cap-n">07</span><span class="cap-t">Para agências</span><span class="cap-tempo">1:14</span></button></li>
+          </ol>
+          <p class="nota-mono" id="demo-nota">Demonstração narrada, com a interface real e dados fictícios, para fins ilustrativos. Legendas disponíveis no player.</p>
+          <a class="botao" href="/cadastro?plano=testar">Testar grátis por 7 dias <span class="seta" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Âncora da versão anterior da página: links de fora para /#beneficios continuam levando às funcionalidades. -->
+  <span id="beneficios" aria-hidden="true"></span>
+  <section class="secao fn" id="funcionalidades" aria-labelledby="t-func">
+    <div class="hx-in">
+      <header class="fn-cab g12" data-revela>
+        <p class="rot rotulo-secao">04 / Funcionalidades</p>
+        <h2 id="t-func" class="h2">Automatize a criação de campanhas de tráfego pago com IA.</h2>
+        <p class="corpo">Pare de perder tempo configurando cada anúncio manualmente. Você descreve o que deseja anunciar e recebe um rascunho estruturado, pronto para revisar.</p>
+      </header>
+      <div class="bento" data-cascata>
+        <article class="b b-briefing">
+          <div class="b-txt">
+            <h3>Criação de campanhas com inteligência artificial</h3>
+            <p>Informe produto ou serviço, objetivo, público, localização e orçamento. A IA organiza tudo, prepara a estrutura da campanha e identifica o que ainda precisa da sua confirmação.</p>
           </div>
-          <div class="mock-grafico"><small>Cliques por dia</small>
-            <svg viewBox="0 0 300 80" preserveAspectRatio="none"><polyline points="0,62 50,54 100,58 150,38 200,42 250,22 300,14" fill="none" stroke="#B6FF45" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="300" cy="14" r="4.5" fill="#B6FF45"/></svg>
+          <div class="ui sangra" role="img" aria-label="Ilustração de um rascunho de campanha gerado pela IA, com dados de exemplo">
+            <div class="ui-cab"><span class="rot">Rascunho com IA</span><span class="chip" data-tom="pronto">Pronto para revisar</span></div>
+            <div class="brief"><span class="rot">Briefing</span><p>Campanha de captação de leads para clínica odontológica, R$ 60 por dia, público local.</p></div>
+            <div class="ui-linhas">
+              <div><span class="rot">Objetivo</span><b>Leads</b></div>
+              <div><span class="rot">Localização</span><b>Até 8 km da clínica</b></div>
+              <div><span class="rot">Orçamento</span><b>R$ 60 por dia</b></div>
+              <div class="pendente"><span class="rot">Precisa da sua confirmação</span><b>Link de destino</b></div>
+            </div>
           </div>
+        </article>
+        <article class="b b-meta">
+          <div class="b-txt">
+            <h3>Anúncios para Facebook e Instagram</h3>
+            <p>Crie campanhas no Meta Ads com objetivos de Tráfego, Reconhecimento, Leads, Vendas e Engajamento. Configure textos, títulos, botões, imagens, links e públicos em uma interface simplificada.</p>
+          </div>
+          <div class="ui" role="img" aria-label="Ilustração da escolha de objetivo no Meta Ads, com Leads selecionado">
+            <span class="rot">Objetivo da campanha · Meta Ads</span>
+            <ul class="ui-opcoes"><li>Tráfego</li><li>Reconhecimento</li><li class="on">Leads</li><li>Vendas</li><li>Engajamento</li></ul>
+            <div class="ui-linhas ui-anuncio">
+              <div><span class="rot">Título</span><b>Agende sua avaliação</b></div>
+              <div><span class="rot">Botão</span><b>Saiba mais</b></div>
+              <div><span class="rot">Formato</span><b>Carrossel, até 10 itens</b></div>
+            </div>
+          </div>
+        </article>
+        <article class="b b-google">
+          <div class="b-txt">
+            <h3>Campanhas de Pesquisa no Google Ads</h3>
+            <p>Crie anúncios de Pesquisa com sugestões de palavras-chave, títulos e descrições. Revise as configurações e gerencie status e orçamento das campanhas na plataforma.</p>
+          </div>
+          <div class="ui" role="img" aria-label="Ilustração de palavras-chave sugeridas para uma campanha de Pesquisa, com dados de exemplo">
+            <span class="rot">Palavras-chave sugeridas</span>
+            <ul class="ui-kw"><li>dentista perto de mim</li><li>clareamento dental</li><li>implante dentário</li><li>avaliação odontológica</li></ul>
+          </div>
+        </article>
+        <article class="b b-publico">
+          <div class="b-txt">
+            <h3>Segmentação de público personalizada</h3>
+            <p>Defina cidades, regiões, interesses, idade e gênero conforme as opções disponíveis para cada campanha. Visualize e edite tudo antes de enviar à plataforma de anúncios.</p>
+          </div>
+          <div class="ui" role="img" aria-label="Ilustração da segmentação de público, com dados de exemplo">
+            <dl class="ui-tags">
+              <div><dt class="rot">Local</dt><dd>Até 8 km</dd></div>
+              <div><dt class="rot">Idade</dt><dd>25 a 55</dd></div>
+              <div><dt class="rot">Gênero</dt><dd>Todos</dd></div>
+              <div><dt class="rot">Interesse</dt><dd>Saúde bucal</dd></div>
+            </dl>
+          </div>
+        </article>
+        <article class="b b-valida">
+          <div class="b-txt">
+            <h3>Validação antes da criação</h3>
+            <p>Confira as informações e identifique pendências antes de criar. Em campanhas Meta compatíveis, use a validação por leitura para verificar a configuração sem publicar anúncios.</p>
+          </div>
+          <div class="ui" role="img" aria-label="Ilustração da validação: duas configurações conferidas e uma pendência">
+            <ul class="ui-check">
+              <li><svg class="ok" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 10.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> Orçamento e objetivo</li>
+              <li><svg class="ok" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 10.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> Público e localização</li>
+              <li class="falta"><span class="ponto" aria-hidden="true"></span> Link de destino pendente</li>
+            </ul>
+          </div>
+        </article>
+        <article class="b b-result">
+          <div class="b-txt">
+            <h3>Acompanhamento de resultados</h3>
+            <p>Veja investimento, impressões, cliques e conversões dos últimos sete dias, conforme os dados disponíveis nas contas conectadas.</p>
+            <a class="botao" href="/cadastro?plano=testar">Começar meu teste gratuito <span class="seta" aria-hidden="true">→</span></a>
+          </div>
+          <div class="ui ui-result" role="img" aria-label="Ilustração de resultados dos últimos 7 dias, com dados de exemplo: investimento R$ 420, 1.186 cliques, 38,4 mil impressões e 52 conversões">
+            <div class="ui-cab"><span class="rot">Desempenho · últimos 7 dias</span><span class="rot">Dados de exemplo</span></div>
+            <div class="ui-metricas">
+              <div><span class="rot">Investimento</span><b data-conta data-to="420" data-fmt="brl">R$ 420</b></div>
+              <div><span class="rot">Impressões</span><b data-conta data-to="38400" data-fmt="mil">38,4 mil</b></div>
+              <div><span class="rot">Cliques</span><b data-conta data-to="1186" data-fmt="int">1.186</b></div>
+              <div><span class="rot">Conversões</span><b class="destaque" data-conta data-to="52" data-fmt="int">52</b></div>
+            </div>
+            <svg class="ui-grafico" viewBox="0 0 600 120" aria-hidden="true"><path class="base" d="M0 119.5H600"/><path data-desenha pathLength="1" d="M4 98 C60 92 90 84 120 86 S190 70 220 72 S300 50 330 56 S410 34 440 36 S530 18 596 12" fill="none" stroke="#B6FF45" stroke-width="3" stroke-linecap="round"/></svg>
+          </div>
+        </article>
+      </div>
+      <p class="nota-mono fn-nota">Ilustrações com dados de exemplo.</p>
+    </div>
+  </section>
+
+
+  <section class="secao ct" id="controle" aria-labelledby="t-controle">
+    <div class="hx-in">
+      <header class="ct-cab g12" data-revela>
+        <p class="rot rotulo-secao">05 / Controle e segurança</p>
+        <h2 id="t-controle" class="h2">Inteligência artificial para criar anúncios. Você no controle de cada decisão.</h2>
+      </header>
+      <div class="ct-corpo g12">
+        <div class="ct-fecho">
+          <p>Automação para executar com mais agilidade. Controle para anunciar com mais segurança.</p>
+          <a class="botao" href="/cadastro?plano=testar">Testar grátis por 7 dias <span class="seta" aria-hidden="true">→</span></a>
         </div>
+        <ul class="ct-lista" data-cascata>
+          <li><h3>Campanhas criadas pausadas</h3><p>A IA não ativa anúncios automaticamente. A ativação exige a sua confirmação.</p></li>
+          <li><h3>Limites de orçamento</h3><p>A plataforma aplica limites de orçamento diário por campanha para reduzir o risco de gastos inesperados por erro de configuração.</p></li>
+          <li><h3>Integração com suas contas</h3><p>As campanhas são criadas nas suas próprias contas do Meta Ads e do Google Ads.</p></li>
+          <li><h3>Proteção das credenciais</h3><p>As chaves de API ficam criptografadas e não são exibidas integralmente após o cadastro.</p></li>
+        </ul>
       </div>
-      <p class="legenda">Ilustração com dados de exemplo.</p>
     </div>
   </section>
 
-  <section class="pontos" aria-label="Destaques">
-    <ul>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v10H8l-4 4z"/></svg>Campanhas criadas a partir de um briefing</li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2"/></svg>Configuração sem desenvolvedor</li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Anúncios criados pausados, ativação com você</li>
-    </ul>
-  </section>
-
-  <section class="bloco claro" id="funcionalidades" aria-labelledby="t-func">
-    <div class="miolo">
-      <p class="rotulo">Funcionalidades</p>
-      <h2 id="t-func" class="titulo">Automatize a criação de campanhas de tráfego pago <em>com IA</em>.</h2>
-      <p class="sub" style="color:var(--texto-claro-2)">Pare de perder tempo configurando cada anúncio manualmente. Você descreve o que deseja anunciar e recebe um rascunho estruturado, pronto para revisar.</p>
-      <div class="grade">
-        <article class="cartao"><span class="num">01</span><h3>Criação de campanhas com inteligência artificial</h3><p>Informe produto ou serviço, objetivo, público, localização e orçamento. A IA organiza tudo, prepara a estrutura da campanha e identifica o que ainda precisa da sua confirmação.</p></article>
-        <article class="cartao"><span class="num">02</span><h3>Anúncios para Facebook e Instagram</h3><p>Crie campanhas no Meta Ads com objetivos de Tráfego, Reconhecimento, Leads, Vendas e Engajamento. Configure textos, títulos, botões, imagens, links e públicos em uma interface simplificada.</p></article>
-        <article class="cartao"><span class="num">03</span><h3>Campanhas de Pesquisa no Google Ads</h3><p>Crie anúncios de Pesquisa com sugestões de palavras-chave, títulos e descrições. Revise as configurações e gerencie status e orçamento das campanhas na plataforma.</p></article>
-        <article class="cartao"><span class="num">04</span><h3>Segmentação de público personalizada</h3><p>Defina cidades, regiões, interesses, idade e gênero conforme as opções disponíveis para cada campanha. Visualize e edite tudo antes de enviar à plataforma de anúncios.</p></article>
-        <article class="cartao"><span class="num">05</span><h3>Validação antes da criação</h3><p>Confira as informações e identifique pendências antes de criar. Em campanhas Meta compatíveis, use a validação por leitura para verificar a configuração sem publicar anúncios.</p></article>
-        <article class="cartao"><span class="num">06</span><h3>Acompanhamento de resultados</h3><p>Veja investimento, impressões, cliques e conversões dos últimos sete dias, conforme os dados disponíveis nas contas conectadas.</p></article>
-      </div>
-      <div class="centro-cta"><a class="botao" href="/cadastro?plano=testar">Começar meu teste gratuito</a></div>
+  <section class="secao pq" id="para-quem" aria-labelledby="t-quem">
+    <div class="hx-in">
+      <header class="pq-cab g12" data-revela>
+        <p class="rot rotulo-secao">06 / Para quem é</p>
+        <h2 id="t-quem" class="h2">Uma ferramenta de tráfego pago para negócios de diferentes tamanhos.</h2>
+      </header>
+      <ol class="pq-lista" data-cascata>
+          <li><span class="rot pq-i" aria-hidden="true">01</span><h3>Pequenas empresas e negócios locais</h3><p>Divulgue clínicas, restaurantes, lojas, estúdios e outros estabelecimentos em regiões específicas.</p></li>
+          <li><span class="rot pq-i" aria-hidden="true">02</span><h3>Lojas virtuais e e-commerce</h3><p>Estruture campanhas de Tráfego e Vendas para produtos, páginas comerciais e lojas online.</p></li>
+          <li><span class="rot pq-i" aria-hidden="true">03</span><h3>Autônomos e prestadores de serviços</h3><p>Divulgue serviços, gere contatos e alcance públicos relevantes.</p></li>
+          <li><span class="rot pq-i" aria-hidden="true">04</span><h3>Quem gerencia os próprios anúncios</h3><p>Prepare campanhas com IA sem configurar cada etapa do zero.</p></li>
+          <li><span class="rot pq-i" aria-hidden="true">05</span><h3>Agências e gestores de tráfego</h3><p>Nos planos Agência e Escala, atenda de 3 a 5 clientes com chaves e campanhas separadas. <a class="pq-link" href="#planos">Ver planos Agência e Escala →</a></p></li>
+      </ol>
     </div>
   </section>
 
-  <section class="bloco" id="planos" aria-labelledby="t-planos">
-    <div class="miolo">
-      <div class="miolo centro">
-        <p class="rotulo">Planos</p>
-        <h2 id="t-planos" class="titulo">Quanto custa automatizar suas campanhas <em>com a MidIAut?</em></h2>
-        <p class="lead">Comece de graça com 1 campanha por mês ou escolha um plano pelo número de clientes que você atende. Assinatura mensal, sem fidelidade.</p>
+  <!-- Depoimentos ESCONDIDOS (atributo hidden) até chegarem depoimentos reais com autorização: os textos abaixo são
+       [PLACEHOLDER]. Para mostrar: troque os textos, tire o "hidden" e volte a numeração (Depoimentos 07, Planos 08,
+       Perguntas frequentes 09 e Blog 10, este no server.js, função artigosVendas). -->
+  <section class="secao ps" id="depoimentos" aria-labelledby="t-prova" hidden>
+    <div class="hx-in">
+      <header class="ps-cab g12" data-revela>
+        <p class="rot rotulo-secao">07 / Depoimentos</p>
+        <h2 id="t-prova" class="h2">O que diz quem usa a MidIAut.</h2>
+      </header>
+      <div class="ps-grade g12">
+        <figure class="ps-item ps-grande">
+          <span class="chip ps-aviso">Placeholder</span>
+          <blockquote><p>[PLACEHOLDER: depoimento real de cliente, duas ou três frases sobre o resultado ou a economia de tempo.]</p></blockquote>
+          <figcaption><b>[PLACEHOLDER: nome]</b><span>[PLACEHOLDER: cargo, empresa e cidade]</span></figcaption>
+        </figure>
+        <figure class="ps-item">
+          <span class="chip ps-aviso">Placeholder</span>
+          <blockquote><p>[PLACEHOLDER: depoimento curto de agência ou gestor de tráfego.]</p></blockquote>
+          <figcaption><b>[PLACEHOLDER: nome]</b><span>[PLACEHOLDER: agência]</span></figcaption>
+        </figure>
+        <figure class="ps-item">
+          <span class="chip ps-aviso">Placeholder</span>
+          <blockquote><p>[PLACEHOLDER: depoimento curto de negócio local.]</p></blockquote>
+          <figcaption><b>[PLACEHOLDER: nome]</b><span>[PLACEHOLDER: negócio]</span></figcaption>
+        </figure>
       </div>
-      <div class="planos">
+    </div>
+  </section>
+
+  <section class="secao pl" id="planos" aria-labelledby="t-planos">
+    <div class="hx-in">
+      <header class="pl-cab g12" data-revela>
+        <p class="rot rotulo-secao">07 / Planos</p>
+        <h2 id="t-planos" class="h2">Quanto custa automatizar suas campanhas com a MidIAut?</h2>
+        <p class="corpo">Comece de graça com 1 campanha por mês ou escolha um plano pelo número de clientes que você atende. Assinatura mensal, sem fidelidade.</p>
+      </header>
+      <div class="planos pl-grade" data-cascata>
         <article class="plano-cartao">
           <h3>Grátis</h3>
           <p class="valor">R$ 0<small>/mês</small></p>
           <p class="quem-e"><b>1 conta</b> em Google Ads ou Meta Ads.</p>
           <ul><li><b>1 campanha nova por mês</b></li><li>Sempre ativo, sem cartão e sem prazo de teste</li><li>Sobe a campanha no Meta Ads (Facebook e Instagram) ou no Google Ads (Pesquisa)</li><li>Rascunho com inteligência artificial (até 3 por mês)</li><li>Envio de imagens e vídeos como criativo</li><li>Conferência antes de criar: a campanha sobe pausada e só gasta quando você ativa</li><li>Precisa de mais? Campanha avulsa por R$ 15 ou suba de plano quando quiser</li></ul>
-          <a class="botao cheio" href="/cadastro?plano=gratis">Começar grátis</a>
+          <a class="botao vazado cheio" href="/cadastro?plano=gratis">Começar grátis</a>
           <a class="link-teste" href="/cadastro?plano=testar&amp;p=solo">ou testar o Solo por 7 dias</a>
         </article>
-        <article class="plano-cartao">
+        <article class="plano-cartao destaque">
+          <span class="chip pl-chip" data-tom="ativa">Teste grátis de 7 dias</span>
           <h3>Solo</h3>
           <p class="valor">R$ 370<small>/mês</small></p>
           <p class="quem-e"><b>1 conta</b> em Google Ads e Meta Ads.</p>
@@ -145,13 +409,12 @@
           <a class="botao cheio" href="/cadastro?plano=assinar&amp;p=solo">Assinar MidIAut Solo</a>
           <a class="link-teste" href="/cadastro?plano=testar&amp;p=solo">ou testar grátis por 7 dias</a>
         </article>
-        <article class="plano-cartao destaque">
-          <span class="faixa-top">Para agências</span>
+        <article class="plano-cartao">
           <h3>Agência</h3>
           <p class="valor">R$ 760<small>/mês</small></p>
           <p class="quem-e">Até <b>3 clientes</b> nas duas plataformas.</p>
           <ul><li><b>30 campanhas novas por mês</b></li><li>Tudo do plano Solo</li><li>Até 3 clientes, cada um com chaves, criativos e campanhas separados</li><li>Troca de cliente em um clique</li><li>Indicado para gestores com uma carteira pequena de clientes</li></ul>
-          <a class="botao cheio" href="/cadastro?plano=assinar&amp;p=agencia">Assinar MidIAut Agência</a>
+          <a class="botao vazado cheio" href="/cadastro?plano=assinar&amp;p=agencia">Assinar MidIAut Agência</a>
           <a class="link-teste" href="/cadastro?plano=testar&amp;p=agencia">ou testar grátis por 7 dias</a>
         </article>
         <article class="plano-cartao">
@@ -159,147 +422,80 @@
           <p class="valor">R$ 950<small>/mês</small></p>
           <p class="quem-e">Até <b>5 clientes</b> nas duas plataformas.</p>
           <ul><li><b>50 campanhas novas por mês</b></li><li>Tudo do plano Agência</li><li>Até 5 clientes na mesma assinatura, cada um com chaves, criativos e campanhas separados</li><li>Indicado para agências e gestores com mais clientes</li></ul>
-          <a class="botao cheio" href="/cadastro?plano=assinar&amp;p=escala">Assinar MidIAut Escala</a>
+          <a class="botao vazado cheio" href="/cadastro?plano=assinar&amp;p=escala">Assinar MidIAut Escala</a>
           <a class="link-teste" href="/cadastro?plano=testar&amp;p=escala">ou testar grátis por 7 dias</a>
         </article>
       </div>
-      <p class="nota" style="text-align:center">O investimento em mídia é pago diretamente às plataformas de anúncios e não está incluído na assinatura da MidIAut. Os rascunhos com IA seguem a cota mensal do plano. Precisa de mais campanhas no mês? Cada campanha avulsa custa R$ 15 e não vence.</p>
-      <div class="adicional">
+      <div class="adicional pl-bi">
         <div>
-          <p class="rotulo">Adicional</p>
+          <p class="rot">Adicional</p>
           <h3>Pacote BI + relatórios</h3>
           <p>Dashboard com os KPIs das campanhas do Meta e do Google (investimento, cliques, conversões, CTR, CPC e custo por conversão) e download em planilha. Acrescente a qualquer plano.</p>
+        </div>
+        <div class="pl-bi-acao">
+          <p class="valor">+ R$ 50<small>/mês</small></p>
           <label class="marcar-bi"><input type="checkbox" id="querBi"> Quero o BI + relatórios</label>
         </div>
-        <p class="valor">+ R$ 50<small>/mês</small></p>
       </div>
+      <p class="pl-nota">O investimento em mídia é pago diretamente às plataformas de anúncios e não está incluído na assinatura da MidIAut. Os rascunhos com IA seguem a cota mensal do plano. Precisa de mais campanhas no mês? Cada campanha avulsa custa R$ 15 e não vence.</p>
     </div>
   </section>
 
-  <section class="bloco fundo-2" id="video" aria-labelledby="t-video">
-    <div class="miolo">
-      <p class="rotulo">Veja em ação</p>
-      <h2 id="t-video" class="titulo">Veja como a MidIAut transforma um briefing <em>em uma campanha</em>.</h2>
-      <p class="sub">Você informa o que deseja anunciar. A inteligência artificial organiza a campanha e apresenta as configurações para revisão. Briefing, rascunho com IA, revisão, criação pausada, ativação e acompanhamento.</p>
-      <div class="video-caixa">
-        <video id="demo" controls playsinline preload="metadata" poster="/video/demo-midiaut-poster.jpg" aria-describedby="demo-nota">
-          <source src="/video/demo-midiaut.mp4" type="video/mp4">
-          <track kind="captions" srclang="pt-BR" label="Português (descrição das etapas)" src="/video/demo-midiaut.pt-BR.vtt" default>
-          Seu navegador não reproduz este vídeo. <a href="/video/demo-midiaut.mp4">Baixar o vídeo</a>.
-        </video>
-      </div>
-      <ol class="capitulos" aria-label="Capítulos do vídeo" style="list-style:none;padding:0">
-        <li><button type="button" data-t="7"><b>1</b> Chaves de API</button></li>
-        <li><button type="button" data-t="23"><b>2</b> Briefing</button></li>
-        <li><button type="button" data-t="30"><b>3</b> Rascunho da IA</button></li>
-        <li><button type="button" data-t="33"><b>4</b> Conferir</button></li>
-        <li><button type="button" data-t="50"><b>5</b> Criar pausada e ativar</button></li>
-        <li><button type="button" data-t="60"><b>6</b> Desempenho</button></li>
-      </ol>
-      <p class="nota" id="demo-nota">Demonstração com a interface real e dados fictícios, para fins ilustrativos. Sem som.</p>
-    </div>
-  </section>
-
-  <section class="bloco claro" id="como-funciona" aria-labelledby="t-como">
-    <div class="miolo">
-      <p class="rotulo">Como funciona</p>
-      <h2 id="t-como" class="titulo">Como criar anúncios com inteligência artificial <em>na MidIAut?</em></h2>
-      <p class="sub" style="color:var(--texto-claro-2)">Da ideia à configuração da campanha em quatro passos.</p>
-      <ol class="passos">
-        <li><b>1</b><h3>Crie sua conta</h3><p>Cadastre-se e comece o teste gratuito de sete dias, sem informar cartão de crédito.</p></li>
-        <li><b>2</b><h3>Conecte suas contas de anúncios</h3><p>Configure as credenciais de API do Meta Ads e do Google Ads seguindo as instruções dentro da plataforma.</p></li>
-        <li><b>3</b><h3>Descreva o que deseja anunciar</h3><p>Informe negócio, objetivo, público e orçamento. A IA transforma o briefing em um rascunho técnico que você pode revisar e editar.</p></li>
-        <li><b>4</b><h3>Revise, crie e ative quando quiser</h3><p>Confira os detalhes antes da criação. Os anúncios são criados pausados, e você decide quando ativá-los.</p></li>
-      </ol>
-      <div class="centro-cta"><a class="botao" href="/cadastro?plano=testar">Criar minha primeira campanha com IA</a></div>
-    </div>
-  </section>
-
-  <section class="bloco fundo-2" id="beneficios" aria-labelledby="t-ben">
-    <div class="miolo">
-      <p class="rotulo">Benefícios</p>
-      <h2 id="t-ben" class="titulo">Menos configurações manuais.<br><em>Mais tempo para sua estratégia.</em></h2>
-      <p class="sub">A gestão de anúncios envolve objetivos, textos, segmentação, orçamento e acompanhamento. A MidIAut reúne essas etapas em uma experiência mais simples.</p>
-      <ul class="garantias-g">
-        <li><h3>Menos trabalho manual</h3><p>Reduza o esforço na estruturação das campanhas.</p></li>
-        <li><h3>Vários objetivos</h3><p>Crie anúncios para diferentes objetivos de marketing.</p></li>
-        <li><h3>Públicos e orçamentos organizados</h3><p>Defina tudo antes de publicar.</p></li>
-        <li><h3>Revisão com clareza</h3><p>Veja pendências e configurações antes da criação.</p></li>
-        <li><h3>Indicadores à vista</h3><p>Acompanhe os principais números de desempenho.</p></li>
-        <li><h3>Controle sobre a ativação</h3><p>Você decide quando ativar e quanto investir.</p></li>
-      </ul>
-      <p class="nota" style="font-weight:700;color:var(--branco)">Automação para executar com mais agilidade. Controle para anunciar com mais segurança.</p>
-    </div>
-  </section>
-
-  <section class="bloco" id="para-quem" aria-labelledby="t-quem">
-    <div class="miolo">
-      <p class="rotulo">Para quem é</p>
-      <h2 id="t-quem" class="titulo">Uma ferramenta de tráfego pago para negócios <em>de diferentes tamanhos</em>.</h2>
-      <ul class="quem">
-        <li><h3>Pequenas empresas e negócios locais</h3><p>Divulgue clínicas, restaurantes, lojas, estúdios e outros estabelecimentos em regiões específicas.</p></li>
-        <li><h3>Lojas virtuais e e-commerce</h3><p>Estruture campanhas de Tráfego e Vendas para produtos, páginas comerciais e lojas online.</p></li>
-        <li><h3>Autônomos e prestadores de serviços</h3><p>Divulgue serviços, gere contatos e alcance públicos relevantes.</p></li>
-        <li><h3>Quem gerencia os próprios anúncios</h3><p>Prepare campanhas com IA sem configurar cada etapa do zero.</p></li>
-        <li><h3>Agências e gestores de tráfego</h3><p>Nos planos Agência e Escala, atenda de 3 a 5 clientes com chaves e campanhas separadas.</p></li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="bloco fundo-2" id="controle" aria-labelledby="t-controle">
-    <div class="miolo">
-      <p class="rotulo">Controle e segurança</p>
-      <h2 id="t-controle" class="titulo">Inteligência artificial para criar anúncios. <em>Você no controle de cada decisão.</em></h2>
-      <ul class="garantias-g">
-        <li><h3>Campanhas criadas pausadas</h3><p>A IA não ativa anúncios automaticamente. A ativação exige a sua confirmação.</p></li>
-        <li><h3>Limites de orçamento</h3><p>A plataforma aplica limites de orçamento diário por campanha para reduzir o risco de gastos inesperados por erro de configuração.</p></li>
-        <li><h3>Integração com suas contas</h3><p>As campanhas são criadas nas suas próprias contas do Meta Ads e do Google Ads.</p></li>
-        <li><h3>Proteção das credenciais</h3><p>As chaves de API ficam criptografadas e não são exibidas integralmente após o cadastro.</p></li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="bloco claro" id="duvidas" aria-labelledby="t-duvidas">
-    <div class="miolo estreito">
-      <p class="rotulo">Perguntas frequentes</p>
-      <h2 id="t-duvidas" class="titulo">Dúvidas sobre gestão de tráfego pago <em>com IA</em>.</h2>
+  <section class="secao dv" id="duvidas" aria-labelledby="t-duvidas">
+    <div class="hx-in g12">
+      <header class="dv-cab" data-revela>
+        <p class="rot rotulo-secao">08 / Perguntas frequentes</p>
+        <h2 id="t-duvidas" class="h2">Dúvidas sobre gestão de tráfego pago com IA.</h2>
+        <p class="corpo">Não achou sua resposta? Comece pelo plano Grátis e veja na prática, sem cartão.</p>
+        <a class="botao" href="/cadastro?plano=gratis">Começar grátis <span class="seta" aria-hidden="true">→</span></a>
+      </header>
       <div class="faq">
-        <details><summary>O que é a MidIAut?</summary><p>A MidIAut é uma plataforma de gestão de tráfego pago com inteligência artificial que ajuda a criar campanhas para Google Ads, Facebook e Instagram a partir de um briefing. Você revisa as configurações e decide quando ativar os anúncios.</p></details>
-        <details><summary>Como funciona a automação de tráfego pago?</summary><p>Você informa o objetivo, o produto ou serviço, o público e o orçamento. A IA estrutura um rascunho de campanha, que pode ser editado antes de ser criado na conta de anúncios conectada.</p></details>
-        <details><summary>Posso criar anúncios no Google Ads com inteligência artificial?</summary><p>Sim. A MidIAut permite estruturar campanhas de Pesquisa no Google Ads, incluindo palavras-chave, títulos e descrições dos anúncios.</p></details>
-        <details><summary>A MidIAut cria anúncios para Facebook e Instagram?</summary><p>Sim. A plataforma prepara campanhas no Meta Ads para objetivos como Tráfego, Reconhecimento, Leads, Vendas e Engajamento, conforme as opções suportadas pela integração.</p></details>
-        <details><summary>A inteligência artificial ativa minhas campanhas automaticamente?</summary><p>Não. As campanhas são criadas pausadas e você precisa confirmar a ativação.</p></details>
-        <details><summary>Preciso ter conta no Google Ads ou Meta Ads?</summary><p>Sim. A MidIAut usa as suas próprias contas de anúncios e oferece instruções para configurar as credenciais necessárias.</p></details>
-        <details><summary>Preciso de cartão de crédito para testar?</summary><p>Não. O plano Grátis fica sempre ativo, com 1 campanha por mês, e o teste dos planos pagos dura sete dias, ambos sem cadastrar cartão.</p></details>
-        <details><summary>A mensalidade inclui o investimento em anúncios?</summary><p>Não. O investimento em mídia é pago diretamente ao Google ou à Meta. A assinatura da MidIAut corresponde ao uso do software.</p></details>
-        <details><summary>Posso gerenciar mais de um cliente?</summary><p>Sim. O plano Agência atende até 3 clientes e o Escala, até 5, cada um com chaves e campanhas separadas.</p></details>
-        <details><summary>O que é o pacote BI + relatórios?</summary><p>Um adicional de R$ 50 por mês que pode ser incluído em qualquer plano.</p></details>
-        <details><summary>Posso cancelar a assinatura?</summary><p>Sim. Você cancela pelo portal de pagamento, sem fidelidade.</p></details>
-        <details><summary>A MidIAut substitui um gestor de tráfego?</summary><p>Ela automatiza etapas operacionais da criação de campanhas, mas não substitui integralmente o planejamento estratégico, a análise de resultados ou as decisões de marketing.</p></details>
+          <details><summary>O que é a MidIAut?</summary><p>A MidIAut é uma plataforma de gestão de tráfego pago com inteligência artificial que ajuda a criar campanhas para Google Ads, Facebook e Instagram a partir de um briefing. Você revisa as configurações e decide quando ativar os anúncios.</p></details>
+          <details><summary>Como funciona a automação de tráfego pago?</summary><p>Você informa o objetivo, o produto ou serviço, o público e o orçamento. A IA estrutura um rascunho de campanha, que pode ser editado antes de ser criado na conta de anúncios conectada.</p></details>
+          <details><summary>Posso criar anúncios no Google Ads com inteligência artificial?</summary><p>Sim. A MidIAut permite estruturar campanhas de Pesquisa no Google Ads, incluindo palavras-chave, títulos e descrições dos anúncios.</p></details>
+          <details><summary>A MidIAut cria anúncios para Facebook e Instagram?</summary><p>Sim. A plataforma prepara campanhas no Meta Ads para objetivos como Tráfego, Reconhecimento, Leads, Vendas e Engajamento, conforme as opções suportadas pela integração.</p></details>
+          <details><summary>A inteligência artificial ativa minhas campanhas automaticamente?</summary><p>Não. As campanhas são criadas pausadas e você precisa confirmar a ativação.</p></details>
+          <details><summary>Preciso ter conta no Google Ads ou Meta Ads?</summary><p>Sim. A MidIAut usa as suas próprias contas de anúncios e oferece instruções para configurar as credenciais necessárias.</p></details>
+          <details><summary>Preciso de cartão de crédito para testar?</summary><p>Não. O plano Grátis fica sempre ativo, com 1 campanha por mês, e o teste dos planos pagos dura sete dias, ambos sem cadastrar cartão.</p></details>
+          <details><summary>A mensalidade inclui o investimento em anúncios?</summary><p>Não. O investimento em mídia é pago diretamente ao Google ou à Meta. A assinatura da MidIAut corresponde ao uso do software.</p></details>
+          <details><summary>Posso gerenciar mais de um cliente?</summary><p>Sim. O plano Agência atende até 3 clientes e o Escala, até 5, cada um com chaves e campanhas separadas.</p></details>
+          <details><summary>O que é o pacote BI + relatórios?</summary><p>Um adicional de R$ 50 por mês que pode ser incluído em qualquer plano.</p></details>
+          <details><summary>Posso cancelar a assinatura?</summary><p>Sim. Você cancela pelo portal de pagamento, sem fidelidade.</p></details>
+          <details><summary>A MidIAut substitui um gestor de tráfego?</summary><p>Ela automatiza etapas operacionais da criação de campanhas, mas não substitui integralmente o planejamento estratégico, a análise de resultados ou as decisões de marketing.</p></details>
       </div>
     </div>
   </section>
 
   <!--ARTIGOS-->
-  <section class="bloco final" aria-labelledby="t-final">
-    <div class="miolo centro">
-      <h2 id="t-final" class="titulo">Sua próxima campanha começa com uma ideia. <em>A MidIAut ajuda a transformar em anúncio.</em></h2>
-      <p class="lead">Crie campanhas de tráfego pago com inteligência artificial, revise cada configuração e anuncie com mais praticidade.</p>
-      <div class="ctas" style="justify-content:center"><a class="botao" href="/cadastro?plano=testar">Começar teste grátis de 7 dias</a><a class="botao vazado" href="/entrar">Entrar no sistema</a></div>
-      <p class="nota">Sem cartão para testar. Sem ativação automática de campanhas.</p>
-      <p class="nota" style="font-weight:700;color:var(--branco)">MidIAut. Inteligência para criar. Controle para anunciar.</p>
+
+  <section class="secao fi" aria-labelledby="t-final">
+    <div class="hx-in" data-revela>
+      <h2 id="t-final" class="h2">Sua próxima campanha começa com uma ideia.</h2>
+      <p class="corpo">A MidIAut ajuda a transformar em anúncio. Crie campanhas de tráfego pago com inteligência artificial, revise cada configuração e anuncie com mais praticidade.</p>
+      <div class="hx-ctas fi-ctas"><a class="botao" href="/cadastro?plano=testar">Começar teste grátis de 7 dias <span class="seta" aria-hidden="true">→</span></a><a class="botao vazado" href="/entrar">Entrar no sistema</a></div>
+      <p class="rot fi-nota">Sem cartão para testar · Sem ativação automática de campanhas</p>
+      <p class="fi-assina">MidIAut. Inteligência para criar. Controle para anunciar.</p>
     </div>
   </section>
 </main>
 
 <footer class="rodape-site">
-  <a class="marca" href="/"><svg class="simbolo" aria-hidden="true"><use href="#sim"/></svg><span class="wm">Mid<i>IA</i>ut</span></a>
-  <nav aria-label="Rodapé"><a href="#funcionalidades">Funcionalidades</a><a href="#como-funciona">Como funciona</a><a href="#planos">Planos</a><a href="#duvidas">Perguntas frequentes</a><a href="/blog">Blog</a><a href="/entrar">Entrar</a><a href="/cadastro?plano=testar">Testar grátis</a><a id="rodTermos" href="#" class="hidden" target="_blank" rel="noopener">Termos de uso</a></nav>
-  <p>MidIAut, plataforma de gestão de tráfego pago com IA. Tráfego em piloto automático. Crie campanhas para Google Ads, Facebook e Instagram com automação e controle.</p><p>© MidIAut. Todos os direitos reservados.</p>
+  <div class="hx-in rod-grade">
+    <div class="rod-marca">
+      <a class="marca" href="/"><svg class="simbolo" aria-hidden="true"><use href="#sim"/></svg><span class="wm">Mid<i>IA</i>ut</span></a>
+      <p>MidIAut, plataforma de gestão de tráfego pago com IA. Crie campanhas para Google Ads, Facebook e Instagram com automação e controle. A IA prepara. Você liga.</p>
+    </div>
+    <div class="rod-lado">
+      <nav aria-label="Rodapé"><a href="#funcionalidades">Funcionalidades</a><a href="#como-funciona">Como funciona</a><a href="#planos">Planos</a><a href="#duvidas">Perguntas frequentes</a><a href="/blog">Blog</a><a id="rodTermos" href="#" class="hidden" target="_blank" rel="noopener">Termos de uso</a></nav>
+      <div class="rod-acoes"><a class="botao vazado" href="/entrar">Entrar</a><a class="botao" href="/cadastro?plano=testar">Testar grátis <span class="seta" aria-hidden="true">→</span></a></div>
+    </div>
+    <div class="rod-copy"><p>© MidIAut. Todos os direitos reservados.</p><p class="rod-by"><a href="https://odisco.com.br" target="_blank" rel="noopener">by DISCO</a></p></div>
+  </div>
 </footer>
 <nav aria-label="Atalho para testar grátis"><a class="barra-mobile" href="/cadastro?plano=testar">Testar grátis por 7 dias</a></nav>
 <script src="/origem.js"></script>
 <script src="/vendas.js" defer></script>
 <script src="/pwa.js" defer></script>
+<script src="/landing.js" defer></script>
 </body>
 </html>

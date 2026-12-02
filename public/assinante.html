@@ -7,11 +7,13 @@
   <meta charset="utf-8">
   <meta name="robots" content="noindex">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MidIAut · Tráfego em piloto automático.</title>
+  <title>MidIAut</title>
   <meta name="theme-color" content="#17191D">
+  <script>try{if(localStorage.getItem('midiaut_tema')==='claro'){document.documentElement.dataset.tema='claro';document.querySelector('meta[name="theme-color"]').content='#E8EAE3'}}catch(e){}</script>
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/assinante.css">
   <link rel="stylesheet" href="/tema-midiaut.css">
+  <link rel="stylesheet" href="/painel.css">
   <link rel="icon" href="/brand/midiaut/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/brand/midiaut/apple-touch-icon.png">
@@ -26,6 +28,7 @@
   <div id="raiz" class="sa"></div>
   <div id="modal" class="sa-modal hidden" role="dialog" aria-modal="true"></div>
   <div id="toast" class="toast" role="status"></div>
+  <script src="/painel-graficos.js"></script>
   <script src="/assinante.js"></script>
 <script src="/pwa.js" defer></script>
 </body>

@@ -798,11 +798,17 @@ function registrar(app, { pool, wrap, soAdmin, gerarConvite, suporte }) {
     if (!biAtivo(req.conta)) throw Object.assign(erro(`O dashboard faz parte do pacote BI + relatórios (R$ ${PRECO_BI}/mês).`, 402), { codigo: 'bi_necessario' });
     const periodo = Object.hasOwn(dashboard.PERIODOS, req.query.periodo) ? req.query.periodo : 'last_7d'; const per = dashboard.PERIODOS[periodo];
     const lido = { meta: [], google: [] }; const plataformas = {};
+    // extras (série diária, período anterior, estado, horário, público) vêm em paralelo; se falharem, o bloco some no painel
+    const iv = dashboard.extras.intervalo(periodo); const extra = { meta: {}, google: {} };
     await Promise.all([
       (async () => meta.desempenho(contextoMeta(req.cliente), { nivel: 'campaign', periodo: per.meta }))().then((r) => { lido.meta = r; plataformas.meta = { ok: true }; }).catch((e) => { plataformas.meta = { ok: false, erro: e.message }; }),
       (async () => gads.listarCampanhas(contextoGoogle(req.cliente), per.google))().then((r) => { lido.google = r; plataformas.google = { ok: true }; }).catch((e) => { plataformas.google = { ok: false, erro: e.message }; }),
+      (async () => meta.extrasDashboard(contextoMeta(req.cliente), { periodo: per.meta, iv }))().then((r) => { extra.meta = r; }).catch(() => {}),
+      (async () => gads.extrasDashboard(contextoGoogle(req.cliente), { periodo: per.google, iv }))().then((r) => { extra.google = r; }).catch(() => {}),
     ]);
-    res.json({ periodo, periodo_nome: per.nome, periodos: Object.entries(dashboard.PERIODOS).map(([id, p]) => ({ id, nome: p.nome })), conectado: plataformas, ...dashboard.montar(lido), atualizado_em: new Date().toISOString() });
+    const ativas = ['meta', 'google'].filter((k) => plataformas[k]?.ok);
+    res.json({ periodo, periodo_nome: per.nome, periodos: Object.entries(dashboard.PERIODOS).map(([id, p]) => ({ id, nome: p.nome })), conectado: plataformas, ...dashboard.montar(lido),
+      ...dashboard.extras.montarExtras({ intervalo: iv, ativas, meta: extra.meta, google: extra.google }), atualizado_em: new Date().toISOString() });
   }));
 
   // ----- Google Ads -----

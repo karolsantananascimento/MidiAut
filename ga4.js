@@ -64,24 +64,45 @@ async function testar(ctx) {
   return { propriedade: ctx.propriedade, sessoes_7d: n(d.rows?.[0]?.metricValues?.[0]?.value) };
 }
 
-// Resumo + série diária + origens + páginas
+// Resumo + série diária + origens + páginas (essenciais: se falharem, a tela mostra o erro)
+// + extras do Analytics v2 (período anterior, estados, cidades, dispositivos): cada um falha sozinho e o bloco some.
+const BR = { filter: { fieldName: 'countryId', stringFilter: { value: 'BR' } } };
 async function resumo(ctx, dias = 7) {
-  const ini = PERIODOS[dias] || PERIODOS[7];
-  const dateRanges = [{ startDate: ini, endDate: 'today' }];
+  const n = PERIODOS[dias] ? dias : 7;
+  const dateRanges = [{ startDate: PERIODOS[n], endDate: 'today' }];
+  // anterior com o mesmo número de dias (o período atual vai de "N dias atrás" até hoje: N + 1 dias)
+  const anteriores = [{ startDate: `${2 * n + 1}daysAgo`, endDate: `${n + 1}daysAgo` }];
+  const METS_TOT = [{ name: 'sessions' }, { name: 'activeUsers' }, { name: 'newUsers' }, { name: 'keyEvents' }, { name: 'engagementRate' }, { name: 'averageSessionDuration' }, { name: 'engagedSessions' }];
   const [tot, serie, origem, pag] = await Promise.all([
-    relatorio(ctx, { dateRanges, metrics: [{ name: 'sessions' }, { name: 'activeUsers' }, { name: 'newUsers' }, { name: 'keyEvents' }, { name: 'engagementRate' }, { name: 'averageSessionDuration' }] }),
+    relatorio(ctx, { dateRanges, metrics: METS_TOT }),
     relatorio(ctx, { dateRanges, dimensions: [{ name: 'date' }], metrics: [{ name: 'sessions' }, { name: 'keyEvents' }], orderBys: [{ dimension: { dimensionName: 'date' } }] }),
     relatorio(ctx, { dateRanges, dimensions: [{ name: 'sessionSourceMedium' }], metrics: [{ name: 'sessions' }, { name: 'keyEvents' }, { name: 'engagementRate' }], orderBys: [{ metric: { metricName: 'sessions' }, desc: true }], limit: 10 }),
     relatorio(ctx, { dateRanges, dimensions: [{ name: 'pagePath' }], metrics: [{ name: 'screenPageViews' }, { name: 'activeUsers' }], orderBys: [{ metric: { metricName: 'screenPageViews' }, desc: true }], limit: 10 }),
   ]);
-  const t = linhas(tot)[0]?.met || [];
-  return {
-    dias: PERIODOS[dias] ? dias : 7,
-    totais: { sessoes: t[0] || 0, usuarios: t[1] || 0, novos: t[2] || 0, conversoes: t[3] || 0, engajamento: t[4] || 0, duracao: t[5] || 0 },
+  const [ant, reg, cid, disp] = await Promise.allSettled([
+    relatorio(ctx, { dateRanges: anteriores, metrics: METS_TOT }),
+    relatorio(ctx, { dateRanges, dimensions: [{ name: 'region' }], metrics: [{ name: 'sessions' }, { name: 'keyEvents' }], dimensionFilter: BR, orderBys: [{ metric: { metricName: 'sessions' }, desc: true }], limit: 40 }),
+    relatorio(ctx, { dateRanges, dimensions: [{ name: 'city' }, { name: 'region' }], metrics: [{ name: 'sessions' }, { name: 'keyEvents' }], dimensionFilter: BR, orderBys: [{ metric: { metricName: 'sessions' }, desc: true }], limit: 12 }),
+    relatorio(ctx, { dateRanges, dimensions: [{ name: 'deviceCategory' }], metrics: [{ name: 'sessions' }, { name: 'keyEvents' }], orderBys: [{ metric: { metricName: 'sessions' }, desc: true }] }),
+  ]);
+  const totais = (d) => { const t = linhas(d)[0]?.met || []; return { sessoes: t[0] || 0, usuarios: t[1] || 0, novos: t[2] || 0, conversoes: t[3] || 0, engajamento: t[4] || 0, duracao: t[5] || 0, engajadas: t[6] || 0 }; };
+  const { ufDeRegiao } = require('./dashboard').extras;
+  const out = {
+    dias: n,
+    totais: totais(tot),
     serie: linhas(serie).map((r) => ({ data: r.dim[0], sessoes: r.met[0], conversoes: r.met[1] })),
     origens: linhas(origem).map((r) => ({ origem: r.dim[0], sessoes: r.met[0], conversoes: r.met[1], engajamento: r.met[2] })),
     paginas: linhas(pag).map((r) => ({ pagina: r.dim[0], visualizacoes: r.met[0], usuarios: r.met[1] })),
   };
+  if (ant.status === 'fulfilled') out.anterior = totais(ant.value);
+  if (reg.status === 'fulfilled') {
+    const por = new Map();
+    for (const r of linhas(reg.value)) { const uf = ufDeRegiao(r.dim[0]); if (uf) { const x = por.get(uf) || { sessoes: 0, conversoes: 0 }; por.set(uf, { sessoes: x.sessoes + r.met[0], conversoes: x.conversoes + r.met[1] }); } }
+    out.regioes = [...por].map(([uf, x]) => ({ uf, ...x })).sort((a, b) => b.sessoes - a.sessoes);
+  }
+  if (cid.status === 'fulfilled') out.cidades = linhas(cid.value).filter((r) => r.dim[0] && r.dim[0] !== '(not set)').map((r) => ({ cidade: r.dim[0], uf: ufDeRegiao(r.dim[1]), sessoes: r.met[0], conversoes: r.met[1] }));
+  if (disp.status === 'fulfilled') out.dispositivos = linhas(disp.value).map((r) => ({ tipo: r.dim[0], sessoes: r.met[0], conversoes: r.met[1] }));
+  return out;
 }
 
 module.exports = { contexto, testar, resumo };

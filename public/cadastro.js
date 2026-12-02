@@ -113,6 +113,13 @@ $('#fLogin').addEventListener('submit', async (e) => {
   } catch (er) { erro.textContent = er.message; ocupado(f, false); }
 });
 
+// Ilustração: o rascunho liga uma vez, logo depois de abrir (com movimento reduzido já aparece ligado)
+(() => {
+  const demo = document.querySelector('.ac-demo'); if (!demo) return;
+  const st = demo.querySelector('.ac-st'); const ligar = () => { demo.classList.add('ligada'); if (st) st.textContent = 'Ativa'; };
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) ligar(); else setTimeout(ligar, 900);
+})();
+
 (async () => {
   if (new URLSearchParams(location.search).get('area') === 'equipe') $('#tLogin').textContent = 'Acesso da administração e da equipe.';
   aplicarIntencao();

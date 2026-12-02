@@ -6,7 +6,8 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "test": "node test/campanhas.js"
+    "test": "node test/campanhas.js",
+    "test:publicacao": "node test/publicacao.js"
   },
   "engines": {
     "node": ">=20"

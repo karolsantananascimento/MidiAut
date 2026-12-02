@@ -96,6 +96,24 @@ async function listarCampanhas(ctx, periodo = 'LAST_7_DAYS') {
   }));
 }
 
+// Extras do dashboard v2 (só leitura): série diária da conta e totais do período anterior (datas validadas antes de ir na GAQL)
+async function extrasDashboard(ctx, { periodo = 'LAST_7_DAYS', iv } = {}) {
+  if (!PERIODOS.includes(periodo)) throw erro('Período inválido.');
+  const data = /^\d{4}-\d{2}-\d{2}$/;
+  const met = 'metrics.cost_micros, metrics.impressions, metrics.clicks, metrics.conversions';
+  const linha = (m = {}) => ({ gasto: brl(m.costMicros), impressoes: Number(m.impressions || 0), cliques: Number(m.clicks || 0), conversoes: Number(m.conversions || 0) });
+  const [serie, anterior] = await Promise.allSettled([
+    gaql(ctx, `SELECT segments.date, ${met} FROM customer WHERE segments.date DURING ${periodo}`),
+    iv && data.test(iv.anterior.ini) && data.test(iv.anterior.fim)
+      ? gaql(ctx, `SELECT ${met} FROM customer WHERE segments.date BETWEEN '${iv.anterior.ini}' AND '${iv.anterior.fim}'`)
+      : Promise.reject(new Error('sem intervalo')),
+  ]);
+  const out = {};
+  if (serie.status === 'fulfilled') out.serie = serie.value.filter((r) => data.test(String(r.segments?.date))).map((r) => ({ data: r.segments.date, ...linha(r.metrics) }));
+  if (anterior.status === 'fulfilled') out.anterior = anterior.value.reduce((a, r) => { const x = linha(r.metrics); return { gasto: a.gasto + x.gasto, impressoes: a.impressoes + x.impressoes, cliques: a.cliques + x.cliques, conversoes: a.conversoes + x.conversoes }; }, { gasto: 0, impressoes: 0, cliques: 0, conversoes: 0 });
+  return out;
+}
+
 const idCampanha = (v) => { const n = Number(v); if (!Number.isInteger(n) || n <= 0) throw erro('Identificador de campanha inválido.'); return n; };
 const campRn = (ctx, id) => `customers/${ctx.customer}/campaigns/${idCampanha(id)}`;
 
@@ -181,4 +199,4 @@ async function criarPesquisa(ctx, s) {
   return { campanha_id: id, ...criado };
 }
 
-module.exports = { contexto, testar, listarCampanhas, mudarStatus, ajustarOrcamento, criarPesquisa, validarPesquisa, PERIODOS, TETO_PADRAO_BRL };
+module.exports = { contexto, testar, listarCampanhas, extrasDashboard, mudarStatus, ajustarOrcamento, criarPesquisa, validarPesquisa, PERIODOS, TETO_PADRAO_BRL };

@@ -152,6 +152,32 @@ async function desempenho(ctx, { nivel = 'campaign', periodo = 'last_7d' } = {})
   return rows; // spend já vem em unidades da moeda da conta
 }
 
+// Extras do dashboard v2 (só leitura, nível da conta). Cada leitura falha sozinha: o que der erro fica de fora.
+// iv = dashboard.extras.intervalo(periodo): { anterior: { ini, fim } }
+async function extrasDashboard(ctx, { periodo = 'last_7d', iv } = {}) {
+  if (!PRESETS.includes(periodo)) throw erro('Período inválido.');
+  const conta = exigirConta(ctx); const { extras: X } = require('./dashboard');
+  const campos = 'spend,impressions,clicks,actions';
+  const base = { level: 'account', date_preset: periodo, fields: campos };
+  const [serie, anterior, regioes, publico, horarios] = await Promise.allSettled([
+    lerTodos(ctx, `${conta}/insights`, { ...base, time_increment: '1', limit: '100' }),
+    iv && X.DATA_OK.test(iv.anterior.ini) && X.DATA_OK.test(iv.anterior.fim)
+      ? lerTodos(ctx, `${conta}/insights`, { level: 'account', fields: campos, time_range: JSON.stringify({ since: iv.anterior.ini, until: iv.anterior.fim }) })
+      : Promise.reject(new Error('sem intervalo')),
+    lerTodos(ctx, `${conta}/insights`, { ...base, breakdowns: 'region', limit: '100' }),
+    lerTodos(ctx, `${conta}/insights`, { ...base, breakdowns: 'age,gender', limit: '100' }),
+    lerTodos(ctx, `${conta}/insights`, { ...base, time_increment: '1', breakdowns: 'hourly_stats_aggregated_by_advertiser_time_zone', limit: '500' }),
+  ]);
+  const ok = (r) => r.status === 'fulfilled';
+  const out = {};
+  if (ok(serie)) out.serie = serie.value.filter((r) => X.DATA_OK.test(String(r.date_start))).map((r) => ({ data: r.date_start, ...X.linhaMeta(r) }));
+  if (ok(anterior)) out.anterior = anterior.value.reduce((a, r) => { const x = X.linhaMeta(r); return { gasto: a.gasto + x.gasto, impressoes: a.impressoes + x.impressoes, cliques: a.cliques + x.cliques, conversoes: a.conversoes + x.conversoes }; }, { gasto: 0, impressoes: 0, cliques: 0, conversoes: 0 });
+  if (ok(regioes)) out.regioes = X.regioesMeta(regioes.value);
+  if (ok(publico)) out.publico = X.publicoMeta(publico.value);
+  if (ok(horarios)) out.horarios = X.horariosMeta(horarios.value);
+  return out;
+}
+
 // ---------- Localização exata e público ----------
 // Cada item de "localizacoes" é um nome ("Recife", "João Pessoa, Paraíba") resolvido no Meta.
 async function resolverGeo(ctx, s) {
@@ -619,5 +645,5 @@ module.exports = { sincronizarAnexos,
   // exportados para teste
   normalizar, validar, faltando, conferir, subirCampanha, ativarEstrutura, pausar, resolverGeo, resolverPublico, contexto, OBJ, ATIVACOES_POR_DIA,
   // usados pelo módulo SaaS (assinantes), sempre com o contexto (token/conta) do próprio assinante
-  listarContas, listarCampanhas, listarPublicos, desempenho, buscarInteresses, buscarLocal, SISTEMA_RASCUNHO, TETO_PADRAO_BRL, get, erro,
+  listarContas, listarCampanhas, listarPublicos, desempenho, extrasDashboard, buscarInteresses, buscarLocal, SISTEMA_RASCUNHO, TETO_PADRAO_BRL, get, erro,
 };
