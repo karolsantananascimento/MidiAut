@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /assinante
+
+Sitemap: https://midiaut.space/sitemap.xml
